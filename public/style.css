@@ -1,0 +1,84 @@
+:root{--wine:#2b0d17;--wine2:#451825;--bone:#f3e7d3;--bone2:#e5d2b4;--red:#d63c24;
+--bg:var(--wine);--ink:var(--bone);--card:var(--wine2);--soft:#d3b7a6;--line:#7a4350;--sky:#5b1c2c;--orb:var(--bone);--hill:#40131f;--roof:#1b070d;--lit:#f0b04f}
+body.day{--bg:var(--bone);--ink:var(--wine);--card:#fffaf0;--soft:#6f4a4a;--line:#c3a68c;--sky:#f0b98a;--orb:var(--red);--hill:#c4785a;--roof:var(--wine);--lit:#5b1c2c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;transition:background 1.2s,color .6s;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:"Grenze Gotisch","Alegreya Sans",serif;font-weight:700;line-height:1.02;margin:0}
+h2{font-size:30px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid var(--ink);border-radius:4px;background:transparent;font-weight:700;cursor:pointer}
+button.main{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:4px;background:var(--card)}
+select{width:auto}
+::placeholder{color:var(--soft);opacity:.7}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.soft{color:var(--soft)}
+
+#scene{position:relative;height:300px;background:var(--sky);transition:background 1.2s;overflow:hidden}
+[data-view=home] #scene{height:min(58vh,520px)}
+#art{position:absolute;inset:0;width:100%;height:100%}
+#art *{transition:fill 1.2s,transform 1.6s cubic-bezier(.3,.8,.3,1)}
+.orb{fill:var(--orb)}.hill{fill:var(--hill)}.roof{fill:var(--roof)}.lit{fill:var(--lit)}.stars{fill:var(--bone)}
+#art .stars{opacity:.35}body.day #art .stars{opacity:0}body.day .orb{transform:translate(-10px,45px)}
+body.day #wolf{transform:translate(60px,300px)}
+#bar{position:relative;display:flex;align-items:center;gap:12px;padding:10px 16px;max-width:1200px;margin:auto}
+#bar button{min-height:38px;padding:4px 14px;font-size:15px;background:var(--bg)}
+#where{font-weight:800;font-size:18px}#voice{margin-left:auto}
+#narration{position:relative;max-width:1200px;margin:6px auto 0;padding:0 16px}
+#title{font-size:clamp(36px,7vw,52px)}
+[data-view=home] #title{font-size:clamp(64px,14vw,120px)}
+#say{font-size:20px;line-height:1.3;font-weight:500;max-width:30em;margin-top:6px;text-wrap:pretty}
+@media(max-width:599px){#say{max-width:78%;font-size:19px}}
+@media(min-width:900px){#scene{height:clamp(340px,31vw,540px)}}
+#net{background:var(--red);color:#fff;text-align:center;padding:6px;font-weight:700}
+
+main{max-width:1200px;margin:auto;padding:20px 16px 48px}
+#entry{max-width:460px;margin:auto;display:grid;gap:8px}
+#entry label{font-weight:700}#entry .row{margin-top:12px}#entry .row button{flex:1 1 180px}
+#code{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:22px}
+#code::placeholder{font-weight:500}
+
+#game{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+#left{display:grid;gap:18px;align-content:start}
+@media(min-width:900px){#game{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}aside{position:sticky;top:16px;align-self:start}}
+.panel{background:var(--card);border-radius:6px;padding:16px;display:grid;gap:12px}
+.panel.turn{background:var(--red);color:#fff}.panel.turn button{border-color:#fff}
+.panel.turn button.main{background:#fff;color:#8e1f10;border-color:#fff}.panel.turn .soft{color:#ffe3da}
+.with{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}
+.with svg,.cards svg{width:72px;height:72px}
+.glyph{fill:currentColor}
+.time{height:6px;background:#0003;border-radius:3px;overflow:hidden}.time i{display:block;height:100%;background:currentColor;transform-origin:left}
+.cards{display:flex;gap:12px;flex-wrap:wrap}.cards button{display:grid;justify-items:center;padding:12px 18px}
+.cards button[aria-pressed=true]{background:#fff;color:#8e1f10}
+#code-big{font:700 64px/1 "Grenze Gotisch",serif;letter-spacing:.08em}
+
+#players{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+#players li{display:flex;flex-direction:column}
+#players button.p{width:100%;flex:1;display:grid;justify-items:center;align-content:start;gap:2px;padding:10px 4px;border-color:transparent;background:var(--card);font-weight:700;line-height:1.15;opacity:1;overflow-wrap:anywhere;position:relative}
+#players .house{width:58px;height:58px}
+#players small{font-weight:500;font-size:14px;color:var(--soft)}
+#players button.p:not(:disabled){border-color:var(--ink)}
+#players button.p[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+#players button.p[aria-pressed=true] small{color:#fff}
+#players .dead button.p{background:transparent;border:2px dashed var(--line)}
+#players .off .house{opacity:.4}
+.kick{width:100%;min-height:36px;font-size:14px;padding:2px;border:0;text-decoration:underline}
+
+.bars{display:grid;gap:8px}.bars div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:center}
+.bars b{overflow-wrap:anywhere}.bars i{display:block;font-style:normal;background:var(--ink);color:var(--bg);padding:3px 8px;border-radius:3px;font-size:15px;min-width:max-content}
+.bars small{grid-column:2;font-size:14px;color:var(--soft)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:4px 18px}
+.opts label{display:flex;align-items:center;gap:10px;min-height:44px}.opts input{width:22px;height:22px;min-height:0;accent-color:var(--red);flex:none}
+.opts select{margin-left:auto;min-height:40px;padding:4px 8px}
+
+#tabs{display:flex;gap:4px;flex-wrap:wrap}#tabs button{border-color:transparent;padding:6px 12px}
+#tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#pane{background:var(--card);border-radius:6px;padding:14px;margin-top:8px;height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;overflow-wrap:anywhere}
+#pane .death{font-weight:800}#pane .end{font-weight:800;font-size:20px}
+#pane h3{margin:6px 0 0;font-size:17px}#pane dt{font-weight:800}#pane dd{margin:0 0 10px}
+#chatform{display:flex;gap:8px;margin-top:8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:5}
+@media(prefers-reduced-motion:reduce){*,#art *{transition:none!important}}
