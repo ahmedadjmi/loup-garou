@@ -37,7 +37,7 @@ function suggest(n) {
 class Game {
   constructor(code, { scale = 1, onChange = () => {} } = {}) {
     Object.assign(this, { code, scale, onChange, players: [], phase: 'lobby', ids: 0 });
-    this.settings = { auto: true, captain: true, speed: 'normal', debate: 180, size: 8, ...suggest(8) };
+    this.settings = { auto: true, captain: true, reveal: false, speed: 'normal', debate: 180, size: 8, ...suggest(8) };
     this.chats = { village: [], wolves: [], ghosts: [] };
     this.reset();
   }
@@ -109,7 +109,7 @@ class Game {
     for (const k of SPECIALS) if (typeof s[k] === 'boolean') { t[k] = s[k]; t.auto = false; }
     if (Number.isInteger(s.wolves)) { t.wolves = Math.max(1, Math.min(6, s.wolves)); t.auto = false; }
     if (Number.isInteger(s.size)) t.size = Math.max(MIN_PLAYERS, this.players.length, Math.min(MAX_PLAYERS, s.size));
-    if (typeof s.captain === 'boolean') t.captain = s.captain;
+    for (const k of ['captain', 'reveal']) if (typeof s[k] === 'boolean') t[k] = s[k];
     if (Object.hasOwn(SPEED, s.speed)) t.speed = s.speed;
     if ([60, 120, 180, 300, 480].includes(s.debate)) t.debate = s.debate;
     this.retune(); this.push();
@@ -168,8 +168,9 @@ class Game {
     return { p, v: await this.ask({ ...opts, hidden: true, actors: [p], data: () => opts.data?.(p) || {}, handler: m => opts.handler(m, p) }) };
   }
 
-  // Is this card possibly still in play, as far as the village knows?
-  called(role) { return !(this.powerless && VILLAGE_POWERS.includes(role)) && this.deck.filter(r => r === role).length > this.players.filter(p => p.revealed && p.role === role).length; }
+  // Is this card possibly still in play, as far as the village knows? When the cards of the dead stay hidden,
+  // dead roles are still called every night, because silence would reveal that they died.
+  called(role) { return !(this.powerless && VILLAGE_POWERS.includes(role)) && this.deck.filter(r => r === role).length > this.players.filter(p => this.settings.reveal && p.revealed && p.role === role).length; }
 
   act(p, m) {
     const st = this.step;
@@ -242,7 +243,7 @@ class Game {
     const shield = this.called('guard') ? await this.guard() : null;
     const victim = await this.wolves();
     const packIntact = !this.players.some(p => isWolf(p) && !p.alive);
-    const second = this.called('bigbad') && packIntact ? await this.bigbad(victim) : null;
+    const second = this.called('bigbad') && (packIntact || !this.settings.reveal) ? await this.bigbad(victim, !packIntact) : null;
     const betrayed = this.called('white') && this.night % 2 === 0 ? await this.white() : null;
     const bitten = [victim, second].filter(Boolean);
     let healed = null, poisoned = null;
@@ -374,8 +375,8 @@ class Game {
     } });
   }
 
-  bigbad(first) {
-    return this.point('bigbad', 'The Big Bad Wolf is still hungry, and wakes up alone to eat a second victim.', p => this.alive().filter(x => !isWolf(x) && x !== first && x !== this.loverOf(p)), { outro: (t, p) => {
+  bigbad(first, skip) {
+    return this.point('bigbad', 'The Big Bad Wolf is still hungry, and wakes up alone to eat a second victim.', p => this.alive().filter(x => !isWolf(x) && x !== first && x !== this.loverOf(p)), { skip, outro: (t, p) => {
       if (t) { this.note(p, `You also attacked ${t.name}.`); this.secret(`${p.name}, the Big Bad Wolf, attacked ${t.name} too.`); }
     } });
   }
@@ -483,16 +484,16 @@ class Game {
     for (const p of list) { p.alive = false; p.pending = true; }
     for (const p of list) {
       p.revealed = true;
-      const R = theRole(p.role);
+      const was = this.settings.reveal ? ` They were ${theRole(p.role)}.` : '';
       await this.tell({
-        night: () => pick([`${p.name} was found dead this morning. They were ${R}.`, `${p.name}'s door hangs off its hinges. ${p.name} is dead. They were ${R}.`, `${p.name} will never wake again. Their card is turned over: ${ROLES[p.role]}.`]),
-        vote: () => `The village has decided. ${p.name} is eliminated. They were ${R}.`,
+        night: () => pick([`${p.name} was found dead this morning.${was}`, `${p.name}'s door hangs off its hinges. ${p.name} is dead.${was}`, `${p.name} will never wake again.${was}`]),
+        vote: () => `The village has decided. ${p.name} is eliminated.${was}`,
         scape: () => `The village is divided, so it blames the Scapegoat. ${p.name} is eliminated.`,
-        shot: () => `The Hunter's last bullet strikes ${p.name}, who dies on the spot. They were ${R}.`,
-        grief: () => `${p.name} was in love, and cannot live alone. ${p.name} dies of a broken heart. They were ${R}.`,
+        shot: () => `The Hunter's last bullet strikes ${p.name}, who dies on the spot.${was}`,
+        grief: () => `${p.name} was in love, and cannot live alone. ${p.name} dies of a broken heart.${was}`,
       }[cause](), 'death');
       if (p.role === 'elder' && !this.powerless && (cause === 'vote' || cause === 'shot' || p === poisoned)) {
-        this.powerless = true; this.secret(`The village killed ${p.name}, its own Elder, and lost its powers.`);
+        this.powerless = p.known = true; this.secret(`The village killed ${p.name}, its own Elder, and lost its powers.`);
         await this.tell('The village has killed its own Elder. In despair, every villager loses their special power.', 'death');
       }
     }
@@ -503,9 +504,10 @@ class Game {
   async settle() {
     let h;
     while (!this.powerless && (h = this.players.find(p => p.role === 'hunter' && p.pending && !p.shot))) {
-      h.shot = true; this.scene = 'hunter';
+      h.shot = true;
       const targets = this.alive().filter(p => p !== this.loverOf(h)).map(p => p.id);
       if (!targets.length) break;
+      h.known = true; this.scene = 'hunter';
       await this.tell(`${h.name} was the Hunter, and raises their rifle with their last breath. Who will die with them?`, 'death');
       const t = h.left ? null : await this.ask({ type: 'hunter', secs: 35, actors: [h], pub: () => ({ waiting: h.id }), data: () => ({ targets, count: 1 }),
         handler: m => targets.includes(m.target) ? this.get(m.target) : undefined });
@@ -584,6 +586,7 @@ class Game {
     if (id === 'scapegoat') {
       const s = this.holders('scapegoat')[0];
       this.secret(`The vote was tied, so ${s.name}, the Scapegoat, died.`);
+      s.known = true;
       await this.kill([s], 'scape');
       const targets = this.alive().filter(p => !p.silent).map(p => p.id);
       if (targets.length && !s.left) {
@@ -644,9 +647,9 @@ class Game {
 
   // ---------- what one player is allowed to know ----------
   view(p) {
-    const over = this.phase === 'over', ghost = p.revealed && !p.pending, st = this.step, lover = this.loversMet && this.lovers ? this.loverOf(p) : null;
+    const over = this.phase === 'over', ghost = p.revealed && !p.pending, open = this.settings.reveal, st = this.step, lover = this.loversMet && this.lovers ? this.loverOf(p) : null;
     // Pack members only see each other as "a Werewolf": nobody learns who the White Werewolf is.
-    const roleOf = q => q === p || over || q.revealed || q.known || ghost || (this.sistersMet && p.role === 'sister' && q.role === 'sister') ? q.role
+    const roleOf = q => q === p || over || q.known || (open && (q.revealed || ghost)) || (this.sistersMet && p.role === 'sister' && q.role === 'sister') ? q.role
       : this.wolvesMet && isWolf(p) && isWolf(q) ? 'wolf' : null;
     let step = null;
     if (st && st.type !== 'pause') {
@@ -660,7 +663,7 @@ class Game {
       me: { id: p.id, name: p.name, role: p.role, alive: !p.revealed, ghost, lover: lover?.id || null, notes: p.notes, channel: this.channel(p),
         potions: p.role === 'witch' ? this.potions : null },
       players: this.players.map(q => ({ id: q.id, name: q.name, face: q.face, bot: q.bot, connected: q.connected, left: q.left, alive: !q.revealed,
-        role: q.role ? roleOf(q) : null, silent: q.silent, inLove: !!((over || ghost) && this.lovers?.includes(q.id)) })),
+        role: q.role ? roleOf(q) : null, silent: q.silent, inLove: !!((over || (ghost && open)) && this.lovers?.includes(q.id)) })),
       settings: this.settings, problem: lobby ? this.problem() : null, balance: lobby ? this.balance() : null, powerless: this.powerless,
       deck: (lobby ? this.buildDeck().deck : this.deck).reduce((o, r) => (o[r] = (o[r] || 0) + 1, o), {}),
       step, log: this.log.slice(-60), tally: this.tally, winner: this.winner, chron: over ? this.chron : null,

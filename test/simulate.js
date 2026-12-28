@@ -9,10 +9,10 @@ function leakCheck(g) {
     const v = g.view(p);
     if (g.phase === 'over' || g.phase === 'lobby') continue;
     assert(!v.chron, 'chronicle leaked');
-    const ghost = p.revealed && !p.pending;
+    const ghost = p.revealed && !p.pending && g.settings.reveal;
     for (const q of v.players) {
       const real = g.get(q.id);
-      if (q.role && q.id !== p.id && !ghost && !real.revealed) assert(real.known || (isWolf(p) && isWolf(real) && g.wolvesMet && q.role === 'wolf') || (p.role === 'sister' && real.role === 'sister' && g.sistersMet), 'role leaked');
+      if (q.role && q.id !== p.id && !ghost && !(real.revealed && g.settings.reveal)) assert(real.known || (isWolf(p) && isWolf(real) && g.wolvesMet && q.role === 'wolf') || (p.role === 'sister' && real.role === 'sister' && g.sistersMet), 'role leaked');
       if (q.inLove) assert(ghost, 'lovers leaked');
     }
     if (v.me.lover) assert(g.lovers.includes(p.id));
@@ -29,7 +29,7 @@ async function one(i) {
   const g = new Game('T', { scale: 0.0004 });
   for (let k = 0; k < n; k++) g.addPlayer('P' + k, true);
   if (i % 2) g.configure({ thief: true, cupid: n > 5, girl: n > 6 });
-  g.configure({ size: n });
+  g.configure({ size: n, reveal: i % 4 === 0 });
   if (i % 3) { // a random hand of expansion cards
     const s = { wolves: 1 }; for (const k of SPECIALS) s[k] = Math.random() < 0.4;
     g.configure(s);
@@ -59,10 +59,10 @@ async function one(i) {
 }
 
 // Hand-played rule checks: drive a fixed set-up with scripted choices.
-async function scripted(roles, script) {
+async function scripted(roles, script, reveal = true) {
   const g = new Game('S', { scale: 0.0004 });
   roles.forEach((r, i) => g.addPlayer('P' + i, true));
-  g.settings.captain = false; g.settings.auto = false;
+  g.settings.captain = false; g.settings.reveal = reveal; g.settings.auto = false;
   let first = true, q = false;
   g.onChange = () => {
     if (first && g.scene === 'deal') { first = false; g.deck = roles; g.players.forEach((p, i) => p.role = roles[i]); }
@@ -126,6 +126,14 @@ async function rules() {
   // Two Sisters know each other; the White Werewolf kills the pack on night 2 and can win alone.
   g = await scripted(['wolf', 'white', 'sister', 'sister', V, V], (v, g, i) => { if (T(v, 'sister')) assert.equal(v.step.sister, id(i === 2 ? 3 : 2)); if (i === 0 && g.wolvesMet && g.phase !== 'over') assert.equal(v.players[1].role, 'wolf'); return T(v, 'white') ? { target: id(0) } : T(v, 'ballot') ? { target: i % 2 ? id(4) : id(5) } : T(v, 'wolves') ? { target: v.step.targets[0] } : undefined; });
   assert(has(g, 'a wolf of their own pack', 2));
+  // Hidden cards: deaths name no role, dead roles and the Big Bad Wolf are still called, and the dead see no cards.
+  g = await scripted(['wolf', 'seer', 'bigbad', V, V, V, V, V], (v, g, i) => {
+    if (g.night === 2 && !v.me.alive && v.phase !== 'over') assert(v.players.every(q => q.role === null || q.id === v.me.id || (isWolf(v.me.role) && isWolf(q.role))));
+    return g.night > 1 ? undefined : T(v, 'wolves') ? { target: id(1) } : T(v, 'bigbad') ? { target: id(7) } : T(v, 'ballot') ? { target: i === 0 ? id(3) : id(0) } : undefined;
+  }, false);
+  const died = g.log.filter(l => l.tone === 'death').map(l => l.text).join(' ');
+  assert(died.includes('P1') && !/They were|Seer|Villager/.test(died), died);
+  for (const t of ['The Seer wakes up', 'The Big Bad Wolf is still hungry']) assert.equal(g.log.filter(l => l.text.includes(t)).length, g.night, t);
   // Suggested hands are legal and roughly fair at every size.
   for (let n = 4; n <= 24; n++) { const x = new Game('B', {}); x.configure({ size: n }); assert(Math.abs(x.balance()) <= 5, `unbalanced at ${n}: ${x.balance()}`); assert(x.buildDeck().deck.length === n); }
   console.log('Rule checks passed.');
