@@ -5,8 +5,16 @@ const crypto = require('crypto');
 const ROLES = {
   villager: 'Villager', wolf: 'Werewolf', seer: 'Seer', witch: 'Witch', hunter: 'Hunter',
   cupid: 'Cupid', girl: 'Little Girl', thief: 'Thief',
+  guard: 'Guard', elder: 'Elder', idiot: 'Village Idiot', scapegoat: 'Scapegoat', sister: 'Sister', fox: 'Fox', bear: 'Bear Tamer', raven: 'Raven',
+  bigbad: 'Big Bad Wolf', white: 'White Werewolf',
 };
-const SPECIALS = ['seer', 'witch', 'hunter', 'cupid', 'girl', 'thief'];
+const SPECIALS = Object.keys(ROLES).filter(r => r !== 'villager' && r !== 'wolf');
+const COPIES = { sister: 2 };
+const isWolf = p => ['wolf', 'bigbad', 'white'].includes(typeof p === 'string' ? p : p.role);
+// Powers the village loses when it kills its own Elder.
+const VILLAGE_POWERS = ['seer', 'witch', 'hunter', 'girl', 'guard', 'idiot', 'scapegoat', 'fox', 'bear', 'raven'];
+// Rough strength of each card: positive helps the village, negative helps the wolves (or a lone winner).
+const WEIGHT = { villager: 1, wolf: -6, seer: 7, witch: 4, hunter: 3, cupid: -3, girl: 1, thief: 0, guard: 3, elder: 3, idiot: 2, scapegoat: 1, sister: 2, fox: 4, bear: 4, raven: 2, bigbad: -9, white: -7 };
 const SPEED = { fast: 0.65, normal: 1, relaxed: 1.7 };
 const MIN_PLAYERS = 4, MAX_PLAYERS = 24, FACES = 24;
 const ABORT = Symbol('abort');
@@ -16,19 +24,20 @@ const pick = a => a[rnd(a.length)];
 const pickOr = a => a.length ? pick(a) : null;
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const aRole = r => `${/^[aeiou]/i.test(ROLES[r]) ? 'an' : 'a'} ${ROLES[r]}`;
-const theRole = r => (r === 'villager' || r === 'wolf') ? aRole(r) : r === 'cupid' ? 'Cupid' : `the ${ROLES[r]}`;
+const theRole = r => ['villager', 'wolf', 'sister'].includes(r) ? aRole(r) : r === 'cupid' ? 'Cupid' : `the ${ROLES[r]}`;
 
 function suggest(n) {
   return {
-    wolves: n < 7 ? 1 : n < 12 ? 2 : n < 18 ? 3 : 4,
-    seer: true, witch: n >= 6, hunter: n >= 7, cupid: n >= 8, girl: n >= 9, thief: false,
+    wolves: n < 7 ? 1 : n < 11 ? 2 : n < 15 ? 3 : n < 17 ? 2 : n < 19 ? 3 : n < 23 ? 4 : 5, // from 15 on, the Big Bad Wolf joins them
+    seer: true, witch: n >= 7, hunter: n >= 7, cupid: n >= 8, girl: n >= 9, thief: false,
+    guard: n >= 10, elder: n >= 11, idiot: n >= 13, raven: n >= 15, bigbad: n >= 15, bear: n >= 17, fox: n >= 19, scapegoat: n >= 20, sister: n >= 23, white: false,
   };
 }
 
 class Game {
   constructor(code, { scale = 1, onChange = () => {} } = {}) {
     Object.assign(this, { code, scale, onChange, players: [], phase: 'lobby', ids: 0 });
-    this.settings = { auto: true, captain: true, speed: 'normal', debate: 180, ...suggest(0) };
+    this.settings = { auto: true, captain: true, speed: 'normal', debate: 180, size: 8, ...suggest(8) };
     this.chats = { village: [], wolves: [], ghosts: [] };
     this.reset();
   }
@@ -37,10 +46,11 @@ class Game {
     Object.assign(this, {
       step: null, night: 0, log: [], chron: [], scene: 'lobby', captain: null, lovers: null, loversMet: false, wolvesMet: false,
       potions: { heal: true, poison: true }, tally: null, winner: null, deck: [], centre: [],
+      powerless: false, sistersMet: false, foxOut: false, guarded: null, elderLives: 1, mark: null, electors: null, calm: 0,
     });
     this.chats.wolves = []; this.chats.ghosts = [];
     this.players = this.players.filter(p => !p.left);
-    for (const p of this.players) Object.assign(p, { role: null, alive: true, revealed: false, pending: false, shot: false, notes: [] });
+    for (const p of this.players) Object.assign(p, { role: null, alive: true, revealed: false, pending: false, shot: false, known: false, silent: false, notes: [] });
     this.retune();
   }
 
@@ -87,13 +97,18 @@ class Game {
     if (next) this.host = next.id;
   }
 
-  retune() { if (this.phase === 'lobby' && this.settings.auto) Object.assign(this.settings, suggest(this.players.length)); }
+  retune() {
+    if (this.phase !== 'lobby') return;
+    const s = this.settings; s.size = Math.max(s.size, this.players.length);
+    if (s.auto) Object.assign(s, suggest(s.size));
+  }
 
   configure(s) {
     const t = this.settings;
     if (typeof s.auto === 'boolean') t.auto = s.auto;
     for (const k of SPECIALS) if (typeof s[k] === 'boolean') { t[k] = s[k]; t.auto = false; }
     if (Number.isInteger(s.wolves)) { t.wolves = Math.max(1, Math.min(6, s.wolves)); t.auto = false; }
+    if (Number.isInteger(s.size)) t.size = Math.max(MIN_PLAYERS, this.players.length, Math.min(MAX_PLAYERS, s.size));
     if (typeof s.captain === 'boolean') t.captain = s.captain;
     if (Object.hasOwn(SPEED, s.speed)) t.speed = s.speed;
     if ([60, 120, 180, 300, 480].includes(s.debate)) t.debate = s.debate;
@@ -101,18 +116,26 @@ class Game {
   }
 
   buildDeck() {
-    const s = this.settings, n = this.players.length;
-    const deck = [...Array(s.wolves).fill('wolf'), ...SPECIALS.filter(k => s[k])];
+    const s = this.settings, n = s.size;
+    const deck = [...Array(s.wolves).fill('wolf'), ...SPECIALS.filter(k => s[k]).flatMap(k => Array(COPIES[k] || 1).fill(k))];
     const size = n + (s.thief ? 2 : 0);
     return { deck: [...deck, ...Array(Math.max(0, size - deck.length)).fill('villager')], size };
   }
 
   problem() {
-    const n = this.players.length, { deck, size } = this.buildDeck();
-    if (n < MIN_PLAYERS) return `You need at least ${MIN_PLAYERS} players. The board game recommends 8 or more.`;
-    if (deck.length > size) return 'There are more special cards than players. Remove a role or a werewolf.';
-    if (this.settings.wolves * 2 >= n) return 'Too many werewolves for this village.';
+    const n = this.settings.size, { deck, size } = this.buildDeck(), missing = n - this.players.length;
+    if (deck.length > size) return `You chose ${deck.length - (size - n)} cards for ${n} players. Remove some cards or add players.`;
+    if (deck.filter(isWolf).length * 2 >= n) return 'Too many werewolves for this village.';
+    if (missing > 0) return `Waiting for ${missing} more ${missing > 1 ? 'players' : 'player'}. To start now, lower the number of players.`;
     return null;
+  }
+
+  balance() { return this.buildDeck().deck.reduce((n, r) => n + WEIGHT[r], 0) - (this.settings.thief ? 2 : 0); }
+
+  // Seats go round in the order players are listed; the dead leave the circle.
+  neighbours(p) {
+    const a = this.alive(), i = a.indexOf(p);
+    return [...new Set([a[(i + a.length - 1) % a.length], a[(i + 1) % a.length]])].filter(q => q !== p);
   }
 
   // ---------- plumbing ----------
@@ -146,7 +169,7 @@ class Game {
   }
 
   // Is this card possibly still in play, as far as the village knows?
-  called(role) { return this.deck.filter(r => r === role).length > this.players.filter(p => p.revealed && p.role === role).length; }
+  called(role) { return !(this.powerless && VILLAGE_POWERS.includes(role)) && this.deck.filter(r => r === role).length > this.players.filter(p => p.revealed && p.role === role).length; }
 
   act(p, m) {
     const st = this.step;
@@ -168,7 +191,7 @@ class Game {
     if (this.phase === 'lobby' || this.phase === 'over') return 'village';
     if (p.revealed) return p.pending ? null : 'ghosts';
     if (this.phase === 'day') return 'village';
-    return this.scene === 'wolves' && p.role === 'wolf' ? 'wolves' : null;
+    return this.scene === 'wolves' && isWolf(p) ? 'wolves' : null;
   }
 
   // ---------- the game ----------
@@ -179,7 +202,7 @@ class Game {
     this.deck = this.buildDeck().deck;
     const n = this.players.length;
     let cards;
-    do cards = shuffle(this.deck); while (!cards.slice(0, n).includes('wolf'));
+    do cards = shuffle(this.deck); while (!cards.slice(0, n).some(isWolf));
     this.players.forEach((p, i) => { p.role = cards[i]; this.note(p, `You were dealt ${theRole(cards[i])}.`); });
     this.centre = cards.slice(n);
     this.phase = 'night'; this.scene = 'deal';
@@ -195,8 +218,11 @@ class Game {
     await this.ask({ type: 'deal', secs: 30, actors: this.players, data: p => ({ ready: ready.has(p.id) }), recheck: all,
       handler: (m, p) => { ready.add(p.id); return all(); } });
     for (;;) {
+      const before = this.alive().length;
       if (await this.nightfall()) return;
       if (await this.day()) return;
+      this.calm = this.alive().length === before ? this.calm + 1 : 0;
+      if (this.calm >= 5) return this.finish('nobody', 'Five days have passed without a single death. The village gives up the hunt, and nobody wins.');
     }
   }
 
@@ -209,19 +235,35 @@ class Game {
     if (this.night === 1) {
       if (this.called('thief')) await this.thief();
       if (this.called('cupid')) { await this.cupid(); await this.meetLovers(); }
+      if (this.called('sister')) await this.sisters();
     }
     if (this.called('seer')) await this.seer();
+    if (this.called('fox')) await this.fox();
+    const shield = this.called('guard') ? await this.guard() : null;
     const victim = await this.wolves();
-    let healed = false, poisoned = null;
-    if (this.called('witch')) ({ healed, poisoned } = await this.witch(victim));
+    const packIntact = !this.players.some(p => isWolf(p) && !p.alive);
+    const second = this.called('bigbad') && packIntact ? await this.bigbad(victim) : null;
+    const betrayed = this.called('white') && this.night % 2 === 0 ? await this.white() : null;
+    const bitten = [victim, second].filter(Boolean);
+    let healed = null, poisoned = null;
+    if (this.called('witch')) ({ healed, poisoned } = await this.witch(bitten));
+    this.mark = this.called('raven') ? await this.raven() : null;
 
     this.phase = 'day'; this.scene = 'dawn';
-    const dead = new Set(); if (victim && !healed) dead.add(victim); if (poisoned) dead.add(poisoned);
+    const dead = new Set();
+    for (const v of bitten) {
+      if (v === healed) continue;
+      if (v === shield && v.role !== 'girl') { this.secret(`The Guard's protection saved ${v.name}.`); continue; }
+      if (v.role === 'elder' && this.elderLives > 0) { this.elderLives--; this.secret(`${v.name}, the Elder, survived a first attack.`); continue; }
+      dead.add(v);
+    }
+    if (betrayed) dead.add(betrayed);
+    if (poisoned) dead.add(poisoned);
     await this.tell('The sun rises. The village wakes up…', 'day');
     if (!dead.size) await this.tell(pick(['Everyone opens their shutters. Nobody died last night!', 'A miracle: every single villager is alive this morning.']), 'day');
     else {
       if (dead.size > 1) await this.tell(`A terrible night. ${dead.size} people did not wake up.`, 'death');
-      await this.kill(shuffle([...dead]), 'night');
+      await this.kill(shuffle([...dead]), 'night', poisoned);
     }
     return this.settle();
   }
@@ -229,7 +271,7 @@ class Game {
   async thief() {
     this.scene = 'thief';
     await this.tell('The Thief wakes up and looks at the two cards left in the centre.', 'night');
-    const [a, b] = this.centre, must = a === 'wolf' && b === 'wolf';
+    const [a, b] = this.centre, must = isWolf(a) && isWolf(b);
     const r = await this.wake('thief', { type: 'thief', secs: 35, data: () => ({ cards: this.centre, must }),
       handler: m => m.card === 0 || m.card === 1 ? m.card : (m.card === -1 && !must ? -1 : undefined) });
     const p = r?.p || this.holders('thief')[0];
@@ -288,12 +330,75 @@ class Game {
     await this.wait(2);
   }
 
+  // One role wakes, may point at one player, and sleeps again. Returns that player or null.
+  async point(role, intro, targets, { pass = false, skip = false, outro } = {}) {
+    this.scene = role;
+    await this.tell(intro, 'night');
+    const r = await this.wake(role, { type: role, secs: 40, skip, data: p => ({ targets: targets(p).map(x => x.id), count: 1, pass }),
+      handler: (m, p) => m.target === null && pass ? { t: null } : targets(p).some(x => x.id === m.target) ? { t: this.get(m.target) } : undefined });
+    const t = r?.v?.t || null;
+    if (outro) await outro(t, r?.p);
+    this.say(`${role === 'white' || role === 'bigbad' ? 'The wolf' : `The ${ROLES[role]}`} goes back to sleep.`, 'night');
+    await this.wait(2);
+    return t;
+  }
+
+  async sisters() {
+    this.scene = 'sister';
+    this.say('The Two Sisters wake up and recognise each other.', 'night');
+    const ls = this.holders('sister'), ok = new Set(), all = () => ls.every(p => p.left || ok.has(p.id)) ? true : undefined;
+    if (!ls.length) return void await this.wait(8);
+    this.sistersMet = true;
+    const other = p => ls.find(q => q !== p);
+    for (const p of ls) this.note(p, other(p) ? `${other(p).name} is your sister. You can trust them.` : 'Your sister is not in this village.');
+    await this.ask({ type: 'sister', secs: 15, hidden: true, actors: ls, data: p => ({ sister: other(p)?.id || null, ready: ok.has(p.id) }), recheck: all,
+      handler: (m, p) => { ok.add(p.id); return all(); } });
+    await this.wait(2);
+  }
+
+  fox() {
+    return this.point('fox', 'The Fox wakes up and sniffs a group of three neighbours.', () => this.alive(), { pass: true, skip: this.foxOut, outro: async (t, p) => {
+      if (!t) return;
+      const trio = [t, ...this.neighbours(t)], found = trio.some(isWolf), names = trio.map(x => x.name).join(', ');
+      if (!found) this.foxOut = true;
+      this.note(p, found ? `There is at least one Werewolf among ${names}.` : `There is no Werewolf among ${names}. You have lost your sense of smell.`);
+      this.secret(`${p.name}, the Fox, sniffed ${names}: ${found ? 'a Werewolf is there' : 'no Werewolf, and the power is lost'}.`);
+      await this.ask({ type: 'sniff', secs: 12, hidden: true, actors: [p], data: () => ({ trio: trio.map(x => x.id), found }), handler: () => true });
+    } });
+  }
+
+  guard() {
+    return this.point('guard', 'The Guard wakes up and chooses someone to protect tonight.', () => this.alive().filter(x => x.id !== this.guarded), { outro: (t, p) => {
+      this.guarded = t?.id || null;
+      if (t) { this.note(p, `You protected ${t.name}.`); this.secret(`${p.name}, the Guard, protected ${t.name}.`); }
+    } });
+  }
+
+  bigbad(first) {
+    return this.point('bigbad', 'The Big Bad Wolf is still hungry, and wakes up alone to eat a second victim.', p => this.alive().filter(x => !isWolf(x) && x !== first && x !== this.loverOf(p)), { outro: (t, p) => {
+      if (t) { this.note(p, `You also attacked ${t.name}.`); this.secret(`${p.name}, the Big Bad Wolf, attacked ${t.name} too.`); }
+    } });
+  }
+
+  white() {
+    return this.point('white', 'The White Werewolf wakes up alone. Will a member of the pack die tonight?', p => this.alive().filter(x => isWolf(x) && x !== p && x !== this.loverOf(p)), { pass: true, outro: (t, p) => {
+      if (t) { this.note(p, `You betrayed ${t.name}.`); this.secret(`${p.name}, the White Werewolf, killed ${t.name}, a wolf of their own pack.`); }
+    } });
+  }
+
+  raven() {
+    return this.point('raven', 'The Raven wakes up, and may leave a feather at one door. That player starts the next vote with two votes against them.', p => this.alive().filter(x => x !== p), { pass: true, outro: (t, p) => {
+      if (t) { this.note(p, `You marked ${t.name}.`); this.secret(`${p.name}, the Raven, marked ${t.name}.`); }
+    } });
+  }
+
   async wolves() {
     this.scene = 'wolves'; this.wolvesMet = true;
     this.say('The Werewolves wake up, recognise each other, and choose a victim.', 'night');
-    const pack = this.holders('wolf'), girl = this.holders('girl')[0], picks = {}, S = this.scale * 1000;
+    const pack = this.alive().filter(isWolf), girl = this.powerless ? null : this.holders('girl')[0], picks = {}, S = this.scale * 1000;
     const g = this.peek = { open: false, cool: 0, glimpse: null, look: 0, lookCool: 0 };
-    const targets = w => this.alive().filter(p => p.role !== 'wolf' && p !== this.loverOf(w)).map(p => p.id);
+    const targets = w => this.alive().filter(p => !isWolf(p) && p !== this.loverOf(w)).map(p => p.id);
+    if (pack.every(w => !targets(w).length)) { await this.wait(6); return null; }
     const agreed = () => {
       const need = pack.filter(w => !w.left), got = need.map(w => picks[w.id]);
       return need.length && got.every(x => x && x === got[0]) ? { target: got[0] } : undefined;
@@ -324,7 +429,7 @@ class Game {
               if (this.step !== mine || !g.open) return;
               shut();
               if (!g.glimpse) {
-                const w = pick(pack), other = pickOr(this.alive().filter(x => x.role !== 'wolf' && x !== girl));
+                const w = pick(pack), other = pickOr(this.alive().filter(x => !isWolf(x) && x !== girl));
                 g.glimpse = other ? shuffle([w.id, other.id]) : [w.id];
                 this.note(girl, `You saw a shape in the moonlight: ${g.glimpse.map(id => this.get(id).name).join(' or ')} is a Werewolf.`);
                 this.secret(`${girl.name}, the Little Girl, peeked and glimpsed ${g.glimpse.map(id => this.get(id).name).join(' or ')}.`);
@@ -354,27 +459,27 @@ class Game {
     return victim;
   }
 
-  async witch(victim) {
+  async witch(bitten) {
     this.scene = 'witch';
     await this.tell('The Witch wakes up. Will she use her healing potion, or her poison?', 'night');
     const pot = this.potions;
     const r = await this.wake('witch', { type: 'witch', secs: 45, skip: !pot.heal && !pot.poison,
-      data: p => ({ victim: pot.heal && victim ? victim.id : null, quiet: !victim, heal: pot.heal, poison: pot.poison,
+      data: p => ({ victims: pot.heal ? bitten.map(x => x.id) : [], quiet: !bitten.length, heal: pot.heal, poison: pot.poison,
         targets: pot.poison ? this.alive().filter(x => x !== p).map(x => x.id) : [], count: 1 }),
       handler: (m, p) => {
         const t = m.poison ? this.get(m.poison) : null;
         if (t && (!pot.poison || !t.alive || t === p)) return;
-        return { heal: !!m.heal && pot.heal && !!victim, poison: t };
+        return { heal: pot.heal && bitten.find(x => x.id === m.heal) || null, poison: t };
       } });
-    const out = { healed: false, poisoned: null };
-    if (r?.v?.heal) { pot.heal = false; out.healed = true; this.note(r.p, `You healed ${victim.name}.`); this.secret(`${r.p.name}, the Witch, healed ${victim.name}.`); }
+    const out = { healed: null, poisoned: null };
+    if (r?.v?.heal) { pot.heal = false; out.healed = r.v.heal; this.note(r.p, `You healed ${out.healed.name}.`); this.secret(`${r.p.name}, the Witch, healed ${out.healed.name}.`); }
     if (r?.v?.poison) { pot.poison = false; out.poisoned = r.v.poison; this.note(r.p, `You poisoned ${out.poisoned.name}.`); this.secret(`${r.p.name}, the Witch, poisoned ${out.poisoned.name}.`); }
     this.say('The Witch goes back to sleep.', 'night');
     await this.wait(2);
     return out;
   }
 
-  async kill(list, cause) {
+  async kill(list, cause, poisoned) {
     for (const p of list) { p.alive = false; p.pending = true; }
     for (const p of list) {
       p.revealed = true;
@@ -382,9 +487,14 @@ class Game {
       await this.tell({
         night: () => pick([`${p.name} was found dead this morning. They were ${R}.`, `${p.name}'s door hangs off its hinges. ${p.name} is dead. They were ${R}.`, `${p.name} will never wake again. Their card is turned over: ${ROLES[p.role]}.`]),
         vote: () => `The village has decided. ${p.name} is eliminated. They were ${R}.`,
+        scape: () => `The village is divided, so it blames the Scapegoat. ${p.name} is eliminated.`,
         shot: () => `The Hunter's last bullet strikes ${p.name}, who dies on the spot. They were ${R}.`,
         grief: () => `${p.name} was in love, and cannot live alone. ${p.name} dies of a broken heart. They were ${R}.`,
       }[cause](), 'death');
+      if (p.role === 'elder' && !this.powerless && (cause === 'vote' || cause === 'shot' || p === poisoned)) {
+        this.powerless = true; this.secret(`The village killed ${p.name}, its own Elder, and lost its powers.`);
+        await this.tell('The village has killed its own Elder. In despair, every villager loses their special power.', 'death');
+      }
     }
     for (const p of list) { const l = this.loverOf(p); if (l?.alive) { this.secret(`${l.name} died of grief for ${p.name}.`); await this.kill([l], 'grief'); } }
   }
@@ -392,7 +502,7 @@ class Game {
   // Last words: the Hunter's shot, then victory, then the Captain's successor.
   async settle() {
     let h;
-    while ((h = this.players.find(p => p.role === 'hunter' && p.pending && !p.shot))) {
+    while (!this.powerless && (h = this.players.find(p => p.role === 'hunter' && p.pending && !p.shot))) {
       h.shot = true; this.scene = 'hunter';
       const targets = this.alive().filter(p => p !== this.loverOf(h)).map(p => p.id);
       if (!targets.length) break;
@@ -404,29 +514,39 @@ class Game {
     }
     if (this.checkWin()) return true;
     const c = this.captain && this.get(this.captain);
-    if (c && !c.alive) {
-      this.scene = 'captain';
-      await this.tell(`${c.name} was the Captain, and must name a successor before leaving.`, 'day');
-      const targets = this.alive().map(p => p.id);
-      const id = c.left ? null : await this.ask({ type: 'successor', secs: 35, actors: [c], pub: () => ({ waiting: c.id }), data: () => ({ targets, count: 1 }),
-        handler: m => targets.includes(m.target) ? m.target : undefined });
-      this.captain = id || pick(targets);
-      await this.tell(`${this.get(this.captain).name} is the new Captain. Their vote counts double.`, 'day');
-    }
+    if (c && !c.alive) await this.succeed(c, `${c.name} was the Captain, and must name a successor before leaving.`);
     for (const p of this.players) p.pending = false;
     return false;
   }
 
+  async succeed(c, text) {
+    this.scene = 'captain';
+    await this.tell(text, 'day');
+    const targets = this.alive().filter(p => p !== c && !p.silent).map(p => p.id);
+    if (!targets.length) { this.captain = null; return; }
+    const id = c.left ? null : await this.ask({ type: 'successor', secs: 35, actors: [c], pub: () => ({ waiting: c.id }), data: () => ({ targets, count: 1 }),
+      handler: m => targets.includes(m.target) ? m.target : undefined });
+    this.captain = id || pick(targets);
+    await this.tell(`${this.get(this.captain).name} is the new Captain. Their vote counts double.`, 'day');
+  }
+
   checkWin() {
-    const a = this.alive(), w = a.filter(p => p.role === 'wolf').length;
+    const a = this.alive(), w = a.filter(isWolf).length, white = a.find(p => p.role === 'white');
     const mixed = a.length === 2 && this.lovers && a.every(p => this.lovers.includes(p.id)) && w === 1;
+    const inseparable = a.length === 2 && this.lovers && a.every(p => this.lovers.includes(p.id));
     let team, text;
     if (!a.length) { team = 'nobody'; text = 'The village is silent. Everyone is dead, and nobody wins.'; }
     else if (mixed) { team = 'lovers'; text = `Only ${a[0].name} and ${a[1].name} remain, a Werewolf and a human in love. The Lovers win!`; }
     else if (!w) { team = 'village'; text = 'The last Werewolf is dead. The Village wins!'; }
-    else if (w === a.length) { team = 'wolves'; text = 'There is no one left to eat. The Werewolves win!'; }
+    else if (white && a.length === 1) { team = 'white'; text = `${white.name}, the White Werewolf, is the only one left alive, and wins alone!`; }
+    else if (w === a.length && (!white || inseparable)) { team = 'wolves'; text = 'There is no one left to eat. The Werewolves win!'; }
     else return false;
-    this.winner = { team, ids: this.players.filter(p => team === 'lovers' ? this.lovers.includes(p.id) : team === 'wolves' ? p.role === 'wolf' : team === 'village' && p.role !== 'wolf').map(p => p.id) };
+    return this.finish(team, text);
+  }
+
+  finish(team, text) {
+    const won = p => team === 'lovers' ? this.lovers.includes(p.id) : team === 'white' ? p.role === 'white' : team === 'wolves' ? isWolf(p) && (p.role !== 'white' || p.alive) : team === 'village' && !isWolf(p);
+    this.winner = { team, ids: this.players.filter(won).map(p => p.id) };
     this.phase = 'over'; this.scene = 'over';
     for (const p of this.players) { p.revealed = p.revealed || !p.alive; p.pending = false; }
     this.say(text, 'end');
@@ -434,7 +554,14 @@ class Game {
   }
 
   async day() {
-    this.tally = null;
+    this.tally = null; this.scene = 'dawn';
+    if (this.called('bear')) {
+      const b = this.holders('bear')[0], growl = !!b && this.neighbours(b).some(isWolf);
+      if (growl) this.secret(`The bear smelled a Werewolf next to ${b.name}.`);
+      await this.tell(growl ? 'Grrrrr! The bear growls. The Bear Tamer is sitting right next to a Werewolf.' : 'The bear is calm this morning.', 'day');
+    }
+    if (this.mark && !this.mark.alive) this.mark = null;
+    if (this.mark) await this.tell(`A black feather lies at ${this.mark.name}'s door. The Raven gives them two votes against them today.`, 'day');
     if (this.settings.captain && !this.captain && this.night === 1) {
       this.scene = 'captain';
       await this.tell('The village needs a Captain, whose vote counts double. Vote for the player you trust.', 'day');
@@ -451,7 +578,31 @@ class Game {
       pub: () => ({ ready: [...ready] }), handler: (m, p) => { ready.has(p.id) ? ready.delete(p.id) : ready.add(p.id); return all(); } });
     this.scene = 'vote';
     await this.tell('The debate is over. Vote for the player you want to eliminate.', 'day');
-    const id = await this.ballot('lynch', this.alive().map(p => p.id));
+    if (this.electors) await this.tell('By the last wish of the Scapegoat, only some of you may vote today.', 'day');
+    const id = await this.ballot('lynch', this.alive().filter(p => !p.known).map(p => p.id));
+    this.electors = null; this.mark = null;
+    if (id === 'scapegoat') {
+      const s = this.holders('scapegoat')[0];
+      this.secret(`The vote was tied, so ${s.name}, the Scapegoat, died.`);
+      await this.kill([s], 'scape');
+      const targets = this.alive().filter(p => !p.silent).map(p => p.id);
+      if (targets.length && !s.left) {
+        this.scene = 'scapegoat';
+        await this.tell(`${s.name} has one last wish, and decides who may vote tomorrow.`, 'day');
+        const t = await this.ask({ type: 'scapegoat', secs: 40, actors: [s], pub: () => ({ waiting: s.id }), data: () => ({ targets, count: 99 }),
+          handler: m => { const l = [...new Set(Array.isArray(m.targets) ? m.targets : [])].filter(x => targets.includes(x)); return l.length ? l : undefined; } });
+        if (t) { this.electors = t; await this.tell(`Tomorrow, only ${t.map(x => this.get(x).name).join(', ')} may vote.`, 'day'); }
+      }
+      return this.settle();
+    }
+    const fool = id && this.get(id);
+    if (fool && fool.role === 'idiot' && !this.powerless) {
+      fool.known = fool.silent = true;
+      this.secret(`The village tried to eliminate ${fool.name}, the Village Idiot.`);
+      await this.tell(`Wait! ${fool.name} is only the Village Idiot. The village lets them live, but they may never vote again.`, 'day');
+      if (this.captain === fool.id) await this.succeed(fool, `${fool.name} can no longer be Captain, and names a successor.`);
+      return this.settle();
+    }
     if (!id) { this.secret('The village eliminated nobody.'); await this.tell('The village cannot decide. Nobody is eliminated today.', 'day'); }
     else { this.secret(`The village eliminated ${this.get(id).name}.`); await this.kill([this.get(id)], 'vote'); }
     return this.settle();
@@ -460,16 +611,17 @@ class Game {
   // Secret simultaneous vote. A tie gives one second round between the tied players.
   async ballot(kind, candidates) {
     for (let round = 1; round <= 2; round++) {
-      const votes = {}, voters = this.alive();
+      const votes = {}, voters = this.alive().filter(p => !p.silent && (kind === 'captain' || !this.electors || this.electors.includes(p.id)));
       const can = p => candidates.filter(id => kind === 'captain' || (id !== p.id && id !== this.loverOf(p)?.id));
       const all = () => voters.every(p => p.left || votes[p.id] || !can(p).length) ? true : undefined;
       this.tally = null;
-      await this.ask({ type: 'ballot', secs: 60, actors: voters, recheck: all, pub: () => ({ kind, voted: Object.keys(votes) }),
+      if (voters.some(p => can(p).length)) await this.ask({ type: 'ballot', secs: 60, actors: voters, recheck: all, pub: () => ({ kind, voted: Object.keys(votes), total: voters.length }),
         data: p => ({ targets: can(p), count: 1, chose: votes[p.id] || null, round }),
         handler: (m, p) => { if (can(p).includes(m.target)) { votes[p.id] = m.target; return all(); } } });
-      const score = {};
+      const score = {}, mark = kind === 'lynch' && round === 1 && this.mark && candidates.includes(this.mark.id) ? this.mark.id : null;
+      if (mark) score[mark] = 2;
       for (const [v, t] of Object.entries(votes)) score[t] = (score[t] || 0) + (kind === 'lynch' && v === this.captain ? 2 : 1);
-      this.tally = { kind, votes, score };
+      this.tally = { kind, votes, score, mark };
       const max = Math.max(0, ...Object.values(score)), top = Object.keys(score).filter(id => score[id] === max);
       const names = top.map(id => this.get(id).name);
       this.tied = top.length ? top : null;
@@ -478,6 +630,8 @@ class Game {
         await this.tell(kind === 'lynch' ? `The votes are in. With ${max} ${max > 1 ? 'votes' : 'vote'}, ${names[0]} is going to die.` : `The votes are in: ${max} for ${names[0]}.`, 'day');
         return top[0];
       }
+      const goat = kind === 'lynch' && !this.powerless && this.holders('scapegoat')[0];
+      if (goat) { await this.tell(`It's a tie between ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`, 'day'); return 'scapegoat'; }
       await this.tell(`It's a tie between ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.${round === 1 ? ' Vote again, only between them.' : ''}`, 'day');
       candidates = top;
     }
@@ -491,7 +645,9 @@ class Game {
   // ---------- what one player is allowed to know ----------
   view(p) {
     const over = this.phase === 'over', ghost = p.revealed && !p.pending, st = this.step, lover = this.loversMet && this.lovers ? this.loverOf(p) : null;
-    const seesRole = q => q === p || over || q.revealed || ghost || (p.role === 'wolf' && q.role === 'wolf' && this.wolvesMet);
+    // Pack members only see each other as "a Werewolf": nobody learns who the White Werewolf is.
+    const roleOf = q => q === p || over || q.revealed || q.known || ghost || (this.sistersMet && p.role === 'sister' && q.role === 'sister') ? q.role
+      : this.wolvesMet && isWolf(p) && isWolf(q) ? 'wolf' : null;
     let step = null;
     if (st && st.type !== 'pause') {
       const mine = st.actors.includes(p.id);
@@ -504,13 +660,13 @@ class Game {
       me: { id: p.id, name: p.name, role: p.role, alive: !p.revealed, ghost, lover: lover?.id || null, notes: p.notes, channel: this.channel(p),
         potions: p.role === 'witch' ? this.potions : null },
       players: this.players.map(q => ({ id: q.id, name: q.name, face: q.face, bot: q.bot, connected: q.connected, left: q.left, alive: !q.revealed,
-        role: q.role && seesRole(q) ? q.role : null, inLove: !!((over || ghost) && this.lovers?.includes(q.id)) })),
-      settings: this.settings, problem: lobby ? this.problem() : null,
+        role: q.role ? roleOf(q) : null, silent: q.silent, inLove: !!((over || ghost) && this.lovers?.includes(q.id)) })),
+      settings: this.settings, problem: lobby ? this.problem() : null, balance: lobby ? this.balance() : null, powerless: this.powerless,
       deck: (lobby ? this.buildDeck().deck : this.deck).reduce((o, r) => (o[r] = (o[r] || 0) + 1, o), {}),
       step, log: this.log.slice(-60), tally: this.tally, winner: this.winner, chron: over ? this.chron : null,
-      chats: { village: this.chats.village, wolves: (p.role === 'wolf' && this.wolvesMet) || over ? this.chats.wolves : [], ghosts: ghost || over ? this.chats.ghosts : [] },
+      chats: { village: this.chats.village, wolves: (isWolf(p) && this.wolvesMet) || over ? this.chats.wolves : [], ghosts: ghost || over ? this.chats.ghosts : [] },
     };
   }
 }
 
-module.exports = { Game, ROLES, MIN_PLAYERS };
+module.exports = { Game, ROLES, isWolf, SPECIALS };

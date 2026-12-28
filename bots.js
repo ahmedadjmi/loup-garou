@@ -6,7 +6,11 @@ function decide(v) {
   const a = x => ({ step: s.id, ...x });
   switch (s.type) {
     case 'deal': case 'lovers': return s.ready ? null : a({});
-    case 'seen': return a({});
+    case 'seen': case 'sniff': return a({});
+    case 'sister': return s.ready ? null : a({});
+    case 'scapegoat': return a({ targets: s.targets.filter((_, i) => !i || Math.random() < 0.6) });
+    case 'fox': case 'raven': case 'white': return a({ target: s.targets.length && Math.random() < 0.7 ? pick(s.targets) : null });
+    case 'guard': case 'bigbad': return s.targets.length ? a({ target: pick(s.targets) }) : null;
     case 'thief': return a({ card: s.must ? pick([0, 1]) : pick([-1, 0, 1]) });
     case 'cupid': { const x = pick(s.targets); return a({ targets: [x, pick(s.targets.filter(t => t !== x))] }); }
     case 'wolves': {
@@ -15,7 +19,7 @@ function decide(v) {
       return s.targets.length ? a({ target: others[0] || pick(s.targets) }) : null;
     }
     case 'girl': return !s.open && !s.glimpse && Date.now() >= s.cool && Math.random() < 0.3 ? a({ peek: true }) : null;
-    case 'witch': return a({ heal: !!s.victim && Math.random() < 0.6, poison: s.poison && Math.random() < 0.25 ? pick(s.targets) : null });
+    case 'witch': return a({ heal: Math.random() < 0.6 ? s.victims[0] : null, poison: s.poison && Math.random() < 0.25 ? pick(s.targets) : null });
     case 'debate': return s.ready.includes(v.me.id) ? null : a({});
     case 'ballot': return s.chose || !s.targets.length ? null : a({ target: pick(s.targets) });
     case 'seer': case 'hunter': case 'successor': return a({ target: pick(s.targets) });

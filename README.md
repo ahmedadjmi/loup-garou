@@ -26,7 +26,12 @@ Your friends open the "Same Wi-Fi" address it prints.
 
 ## How this version handles the rules
 
-- Roles: Villager, Werewolf, Seer, Witch, Hunter, Cupid, Little Girl, Thief, and the elected Captain.
+- Base cards: Villager, Werewolf, Seer, Witch, Hunter, Cupid, Little Girl, Thief, and the elected Captain.
+- Expansion cards: Guard, Elder, Village Idiot, Scapegoat, Two Sisters, Fox, Bear Tamer, Raven, Big Bad Wolf, White Werewolf.
+- The host sets the number of players and picks the cards. Villagers fill the other seats, and the deck is shuffled when the game starts. The balance bar is a rough guide.
+- Neighbours (Fox, Bear Tamer) follow the order of the player list, in a circle, skipping the dead.
+- Pack members see each other as "Werewolf", so nobody knows who the White Werewolf is.
+- Five days in a row without a death end the game with no winner.
 - Werewolves must all pick the same victim. If they disagree when time runs out, nobody dies.
 - Werewolves win only when every other player is dead.
 - A tied vote leads to a second vote between the tied players. If that ties too, nobody dies.
