@@ -135,7 +135,12 @@ class Game {
   push() { this.onChange(this); }
 
   // Messages come from lang.js as { k: key, text }.
-  say(m, tone = 'info') { this.log.push({ id: ++this.ids, ...m, tone }); this.push(); }
+  say(m, tone = 'info') {
+    this.spoken = Math.max(Date.now(), this.spoken || 0) + m.secs * 1000 * this.scale; // when the narrator finishes this line
+    this.log.push({ id: ++this.ids, ...m, tone }); this.push();
+  }
+  // Seconds until the narrator has finished everything said so far.
+  talk() { return Math.max(0, (this.spoken || 0) - Date.now()) / 1000 / (this.scale || 1); }
   secret(m) { this.chron.push({ night: this.night, ...m }); }
   note(p, m) { p.notes.push({ night: this.night, ...m }); }
 
@@ -153,7 +158,8 @@ class Game {
     });
   }
   wait(secs) { return this.ask({ type: 'pause', secs, hidden: true, fixed: true }); }
-  async tell(m, tone) { this.say(m, tone); await this.wait(Math.max(3, m.text.length / 12)); }
+  async tell(m, tone) { const left = this.talk(); if (left) await this.wait(left);
+    this.say(m, tone); await this.wait(Math.max(3, m.secs + .4)); }
 
   // Wake one role. If nobody holds the card (it is in the centre, or the player left) pretend, so nothing leaks.
   async wake(role, opts) {
@@ -446,6 +452,7 @@ class Game {
     }
     const victim = r ? this.get(r.target) : null;
     this.secret(victim ? say.sAttack(victim) : say.sNoAttack());
+    await this.wait(this.talk());
     this.say(say.wolvesSleep(), 'night');
     await this.wait(3);
     return victim;

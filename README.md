@@ -51,4 +51,4 @@ Your friends open the "Same Wi-Fi" address it prints.
 
 The wolves in the night scene are adapted from [QGISsvgAnimals](https://github.com/kazuhito84455/QGISsvgAnimals), released into the public domain (Unlicense).
 
-The narrator's voice was recorded with [SA_miro_V2](https://huggingface.co/OpenVoiceOS/phoonnx_ar-SA_miro_espeak_V2) by OpenVoiceOS, licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The recordings in `public/voice` are under the same licence: free to share and adapt with credit, not for commercial use. `tools/voice-lines.py` holds the exact words, with their vowels, for recording again.
+The narrator's voice was recorded with [Supertonic 3](https://github.com/supertone-inc/supertonic) by Supertone (voice M2, model under the OpenRAIL-M licence). It is a computer-generated voice. `tools/voice-lines.py` holds the words it reads, for recording again; it reads them best with the vowel marks removed. After changing recordings, update their lengths in `voice-secs.json` and raise the `?v=` number in `public/client.js`.

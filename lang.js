@@ -1,6 +1,7 @@
 'use strict';
 // Everything the narrator says, in Tunisian. Each entry gives a text, or several to choose from at random.
 // Players' genders are unknown, so sentences are built to work for anyone.
+const SECS = require('./voice-secs.json'); // how long each recording lasts, so the game waits for the narrator
 const ROLES = {
   villager: 'ولد الحومة', wolf: 'الذيب', seer: 'الدڨّازة', witch: 'السحّارة', hunter: 'الصيّاد', cupid: 'الخطّابة', girl: 'البنيّة', thief: 'السرّاق',
   guard: 'العسّاس', elder: 'الشيباني', idiot: 'البهلول', scapegoat: 'كبش الفدا', sister: 'الأخت', fox: 'الثعلب', bear: 'مول السلوڨي', raven: 'الغراب',
@@ -112,6 +113,7 @@ function clips(k, i, a) {
 const say = Object.fromEntries(Object.entries(TEXT).map(([k, v]) => [k, (...a) => {
   let t = typeof v === 'function' ? v(...a.map(iso)) : v, i = null;
   if (Array.isArray(t)) { i = Math.floor(Math.random() * t.length); t = t[i]; }
-  return { k, text: t, clips: clips(k, i, a) };
+  const c = clips(k, i, a);
+  return { k, text: t, clips: c, secs: c.reduce((n, x) => n + (SECS[x] || (x[0] === '@' ? 1 : 0)), 0) };
 }]));
 module.exports = { ROLES, say, ERR, BOTS };
