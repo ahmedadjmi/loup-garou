@@ -93,7 +93,7 @@ function connect() {
   };
   ws.onclose = () => { $('net').hidden = false; setTimeout(connect, Math.min(5000, 400 * 2 ** retry++)); };
 }
-function goHome(keep) { session = null; S = null; if (!keep) store.set('lg-session', null); history.replaceState(null, '', '/'); view(); }
+function goHome(keep) { hush(); session = null; S = null; if (!keep) store.set('lg-session', null); history.replaceState(null, '', '/'); view(); }
 setInterval(() => ws?.readyState === 1 && ws.send('{"t":"ping"}'), 20000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ws?.readyState > 1) { retry = 0; } });
 
@@ -103,14 +103,37 @@ function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clear
 // ---------- narrator voice and sounds ----------
 let voice = store.get('lg-voice'), spoken = 0, audio;
 const voiceOn = () => voice === null ? !!S && S.host === S.me.id : voice === '1';
-function speak(text) {
-  if (!voiceOn() || !window.speechSynthesis) return;
-  const all = speechSynthesis.getVoices(), ar = all.filter(v => /^ar/i.test(v.lang)), v = ar.find(v => /TN/i.test(v.lang)) || ar[0];
-  if (all.length && !v) { if (!speak.told) { speak.told = true; toast('التليفون هذا ما فيهش صوت عربي. ركّبو من الإعدادات باش تسمع الراوي.'); } return; }
-  const u = new SpeechSynthesisUtterance(text.replace(/[\u2068\u2069]/g, '')); u.lang = v ? v.lang : 'ar-TN'; if (v) u.voice = v; u.rate = .95; speechSynthesis.speak(u);
+// The narrator is recorded, so it works on phones that have no Arabic voice. Only players' names use the phone's own voice.
+const buffers = new Map();
+let queue = Promise.resolve(), playing = null, turn = 0;
+const running = () => audio?.state === 'running';
+function clip(name) {
+  if (!buffers.has(name)) buffers.set(name, fetch(`/voice/${name}.mp3`).then(r => { if (!r.ok) throw Error(name); return r.arrayBuffer(); })
+    .then(b => new Promise((ok, no) => audio.decodeAudioData(b, ok, no))).catch(() => { buffers.delete(name); return null; }));
+  return buffers.get(name);
 }
+const playClip = async (name, now) => {
+  const b = await clip(name); if (!b || now !== turn || !running()) return;
+  await new Promise(ok => {
+    const s = playing = audio.createBufferSource(); s.buffer = b; s.connect(audio.destination); s.onended = ok; s.start();
+    setTimeout(ok, b.duration * 1000 + 600);
+  });
+};
+const playName = (name, now) => new Promise(ok => {
+  const all = window.speechSynthesis?.getVoices() || [], find = l => all.find(v => v.lang.toLowerCase().startsWith(l));
+  const v = /[\u0600-\u06ff]/.test(name) ? find('ar') : find('fr') || find('en');
+  if (!v || now !== turn) return ok();
+  const u = new SpeechSynthesisUtterance(name); u.voice = v; u.lang = v.lang; u.onend = u.onerror = ok; speechSynthesis.speak(u); setTimeout(ok, 2500);
+});
+function speak(parts) {
+  if (!voiceOn() || !running() || !parts) return;
+  const now = turn;
+  for (const p of parts) if (p[0] !== '@') clip(p);
+  for (const p of parts) queue = queue.then(() => now !== turn ? null : p[0] === '@' ? playName(p.slice(1), now) : playClip(p, now)).catch(() => {});
+}
+function hush() { turn++; try { playing?.stop(); } catch {} window.speechSynthesis?.cancel(); }
 function tone(notes) { // [freqFrom, freqTo, start, length, gain]
-  if (!voiceOn() || !audio) return;
+  if (!voiceOn() || !running()) return;
   for (const [a, b, at, len, vol] of notes) {
     const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
     o.type = 'triangle'; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + len * .4); o.frequency.exponentialRampToValueAtTime(a * .9, t + len);
@@ -120,17 +143,27 @@ function tone(notes) { // [freqFrom, freqTo, start, length, gain]
 }
 const howl = () => tone([[260, 520, 0, 2.4, .12], [262, 780, .5, 2, .05]]);
 const bell = () => [0, 1.1].forEach(t => tone([[392, 393, t, 1.8, .14], [980, 981, t, 1, .04]]));
-addEventListener('pointerdown', () => {
-  if (audio) return;
-  try { audio = new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); speechSynthesis.speak(new SpeechSynthesisUtterance(' ')); } catch {}
-});
+// Phones only allow sound after a real tap, and iPhones pause it again after a call or a locked screen: every tap makes sure it runs.
+function wakeAudio() {
+  if (running()) return;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; // iPhone: play even with the silent switch on
+    audio = audio && audio.state !== 'closed' ? audio : new (window.AudioContext || window.webkitAudioContext)();
+    const s = audio.createBufferSource(); s.buffer = audio.createBuffer(1, 1, 22050); s.connect(audio.destination); s.start();
+    audio.resume()?.then(greet, () => {});
+  } catch {}
+}
+let greeted = false;
+function greet() { if (!greeted && voiceOn() && running() && S.phase === 'lobby') { greeted = true; speak(['hello']); } }
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, wakeAudio, true);
 
 // ---------- state ----------
 const P = id => S.players.find(p => p.id === id), nm = id => `\u2068${P(id)?.name || '؟'}\u2069`;
 function onState(old) {
   const st = S.step;
   if (!old || old.code !== S.code) spoken = S.log.at(-1)?.id || 0;
-  for (const l of S.log) if (l.id > spoken) { spoken = l.id; speak(l.text); }
+  for (const l of S.log) if (l.id > spoken) { spoken = l.id; speak(l.clips); }
+  greet();
   if (old && old.scene !== S.scene) { if (S.scene === 'night') howl(); if (S.scene === 'dawn') bell(); }
   if (old && old.phase !== S.phase) { hideCard = false; if (S.phase === 'over') tab = 'secret'; else if (tab === 'secret') tab = 'story'; }
   if (st?.id !== selStep) {
@@ -350,7 +383,7 @@ $('chatform').addEventListener('submit', e => { e.preventDefault(); const v = $(
 const enter = o => { const name = $('name').value.trim(); if (!name) { $('name').focus(); return toast('اكتب اسمك قبل.'); } store.set('lg-name', name); const m = { ...o, name, face }; ws?.readyState === 1 ? send(m) : pending = m; };
 $('entry').addEventListener('submit', e => { e.preventDefault(); const code = $('code').value.trim(); if (code.length !== 4) { $('code').focus(); return toast('اكتب الكود متاع الحومة (4 حروف)، ولا اعمل حومة جديدة.'); } enter({ t: 'join', code }); });
 $('create').addEventListener('click', () => enter({ t: 'create' }));
-$('voice').addEventListener('click', () => { voice = voiceOn() ? '0' : '1'; store.set('lg-voice', voice); if (voice === '0') window.speechSynthesis?.cancel(); else speak('أنا الراوي. مرحبا بيكم في الحومة.'); view(); });
+$('voice').addEventListener('click', () => { voice = voiceOn() ? '0' : '1'; store.set('lg-voice', voice); if (voice === '0') hush(); else { greeted = true; const hi = () => speak(['hello']); running() ? hi() : audio?.resume().then(hi, () => {}); } view(); });
 let leaving = 0;
 $('leave').addEventListener('click', () => { if (S.phase !== 'lobby' && Date.now() - leaving > 4000) { leaving = Date.now(); return toast('عاود انزل على «اخرج» كان تحب تسيّب اللعبة.'); } send({ t: 'leave' }); });
 

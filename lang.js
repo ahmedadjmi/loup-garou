@@ -100,9 +100,18 @@ const BOTS = ['عم الصادق', 'خالتي منّانة', 'سي المختا
 
 // say.key(...args) gives { k: key, text }. Players are passed as objects; their names are isolated so Latin names sit well in Arabic text.
 const iso = v => Array.isArray(v) ? v.map(iso) : v && v.name ? `\u2068${v.name}\u2069` : v;
+// What the narrator plays for a line: recorded clips (public/voice), and names as '@name'. Recordings cannot know
+// the players, so a line about someone has a general recording, followed by the name.
+function clips(k, i, a) {
+  const out = [i === null ? k : `${k}_${i}`];
+  if (k === 'tie' && a[1]) out[0] = 'tieAgain';
+  for (const v of a.flat()) if (v && v.name) { const b = BOTS.indexOf(v.name); out.push(b < 0 ? '@' + v.name : `bot_${b}`); }
+  if (k.startsWith('died') && ROLES[a[1]]) out.push('role_' + a[1]);
+  return out;
+}
 const say = Object.fromEntries(Object.entries(TEXT).map(([k, v]) => [k, (...a) => {
-  let t = typeof v === 'function' ? v(...a.map(iso)) : v;
-  if (Array.isArray(t)) t = t[Math.floor(Math.random() * t.length)];
-  return { k, text: t };
+  let t = typeof v === 'function' ? v(...a.map(iso)) : v, i = null;
+  if (Array.isArray(t)) { i = Math.floor(Math.random() * t.length); t = t[i]; }
+  return { k, text: t, clips: clips(k, i, a) };
 }]));
 module.exports = { ROLES, say, ERR, BOTS };

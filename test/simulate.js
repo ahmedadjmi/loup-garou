@@ -1,4 +1,5 @@
 'use strict';
+const fs = require('fs');
 // Plays many full games with bots, checking the rules and that no secret leaks into a player's view.
 const assert = require('assert');
 const { Game, isWolf, SPECIALS } = require('../game'), { decide } = require('../bots');
@@ -54,6 +55,7 @@ async function one(i) {
   if (t === 'village') assert(!w.length); if (t === 'wolves') assert.equal(w.length, a.length);
   if (t === 'lovers') { assert.equal(a.length, 2); assert.equal(w.length, 1); }
   if (g.lovers) assert.equal(g.get(g.lovers[0]).alive, g.get(g.lovers[1]).alive, 'a lover survived the other');
+  for (const l of g.log) for (const c of l.clips) assert(c[0] === '@' || fs.existsSync(`${__dirname}/../public/voice/${c}.mp3`), `no recording: ${c}`);
   for (const c of g.chron) for (const k of [c.k]) seen[k] = (seen[k] || 0) + 1;
   assert(g.chron.filter(c => c.k === 'sHealed').length <= 1); assert(g.chron.filter(c => c.k === 'sPoisoned').length <= 1);
 }

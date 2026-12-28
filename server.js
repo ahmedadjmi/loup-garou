@@ -7,8 +7,8 @@ const { ERR, BOTS } = require('./lang');
 
 const PORT = process.env.PORT || 3000, SCALE = +process.env.TIME_SCALE || 1;
 const PUB = path.join(__dirname, 'public');
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml' };
-const FILES = new Map(fs.readdirSync(PUB).map(f => ['/' + f, { type: TYPES[path.extname(f)] || 'application/octet-stream', file: path.join(PUB, f) }]));
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
+const FILES = new Map(['', 'voice/'].flatMap(d => fs.readdirSync(PUB + '/' + d).filter(f => TYPES[path.extname(f)]).map(f => ['/' + d + f, { type: TYPES[path.extname(f)], file: path.join(PUB, d, f) }])));
 FILES.set('/', FILES.get('/index.html'));
 
 const server = http.createServer((req, res) => {
@@ -16,7 +16,7 @@ const server = http.createServer((req, res) => {
   if (url === '/health') return res.end('ok');
   const f = FILES.get(url);
   if (!f) { res.writeHead(404); return res.end('Not found'); }
-  res.writeHead(200, { 'content-type': f.type, 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff' });
+  res.writeHead(200, { 'content-type': f.type, 'cache-control': f.type === 'audio/mpeg' ? 'max-age=86400' : 'no-cache', 'x-content-type-options': 'nosniff' });
   fs.createReadStream(f.file).pipe(res);
 });
 
