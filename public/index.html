@@ -21,11 +21,12 @@
 <main>
   <section id="home">
     <form id="entry">
+      <div id="me-face"></div>
       <label for="name">Your name</label>
       <input id="name" maxlength="16" autocomplete="nickname" required>
       <label for="code">Village code</label>
       <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
-      <div class="row"><button class="main" id="join">Join the village</button><button type="button" id="create">Create a new village</button></div>
+      <div class="row"><button class="main" id="join">Join the village</button><button type="button" id="create">Create a new village</button><button type="button" data-do="cards">See all the cards</button></div>
     </form>
   </section>
   <section id="game" hidden>
@@ -38,6 +39,8 @@
   </section>
 </main>
 <div id="toast" role="alert" hidden></div>
+<dialog id="dlg" aria-labelledby="dlg-title"><div class="dlg-head"><h2 id="dlg-title"></h2><button data-do="close">Close</button></div><div id="dlg-body"></div></dialog>
+<script src="/art.js"></script>
 <script src="/client.js"></script>
 </body>
 </html>

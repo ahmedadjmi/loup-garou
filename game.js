@@ -8,7 +8,7 @@ const ROLES = {
 };
 const SPECIALS = ['seer', 'witch', 'hunter', 'cupid', 'girl', 'thief'];
 const SPEED = { fast: 0.65, normal: 1, relaxed: 1.7 };
-const MIN_PLAYERS = 4, MAX_PLAYERS = 24;
+const MIN_PLAYERS = 4, MAX_PLAYERS = 24, FACES = 24;
 const ABORT = Symbol('abort');
 
 const rnd = n => crypto.randomInt(n);
@@ -49,13 +49,13 @@ class Game {
   alive() { return this.players.filter(p => p.alive); }
   holders(role) { return this.alive().filter(p => p.role === role); }
 
-  addPlayer(name, bot = false) {
+  addPlayer(name, bot = false, face) {
     name = String(name || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
     if (!name) throw Error('Enter a name first.');
     if (this.phase !== 'lobby') throw Error('That game has already started. Wait for the next one.');
     if (this.players.length >= MAX_PLAYERS) throw Error('That village is full.');
     if (this.players.some(p => p.name.toLowerCase() === name.toLowerCase())) throw Error('Someone in this village already has that name.');
-    const p = { id: 'p' + (++this.ids), token: crypto.randomBytes(18).toString('base64url'), name, bot, connected: true,
+    const p = { id: 'p' + (++this.ids), token: crypto.randomBytes(18).toString('base64url'), name, bot, connected: true, face: this.freeFace(face),
       left: false, role: null, alive: true, revealed: false, pending: false, shot: false, notes: [] };
     this.players.push(p);
     if (!this.host || !this.get(this.host)) this.host = p.id;
@@ -69,6 +69,17 @@ class Game {
     else { p.left = true; p.connected = false; this.step?.recheck?.(); }
     if (this.host === id) this.passHost();
     this.retune(); this.push();
+  }
+
+  // Every player has a different portrait: the one they ask for if it is free, otherwise a random free one.
+  freeFace(want) {
+    const free = [...Array(FACES).keys()].filter(i => !this.players.some(p => p.face === i));
+    return free.includes(want) ? want : pick(free);
+  }
+  setFace(p, face) {
+    if (this.phase !== 'lobby' || p.face === face || !Number.isInteger(face) || face < 0 || face >= FACES) return;
+    if (this.players.some(q => q.face === face)) throw Error('Someone already has that portrait.');
+    p.face = face; this.push();
   }
 
   passHost() {
@@ -492,7 +503,7 @@ class Game {
       t: 'state', now: Date.now(), code: this.code, phase: this.phase, scene: this.scene, night: this.night, host: this.host, captain: this.captain,
       me: { id: p.id, name: p.name, role: p.role, alive: !p.revealed, ghost, lover: lover?.id || null, notes: p.notes, channel: this.channel(p),
         potions: p.role === 'witch' ? this.potions : null },
-      players: this.players.map(q => ({ id: q.id, name: q.name, bot: q.bot, connected: q.connected, left: q.left, alive: !q.revealed,
+      players: this.players.map(q => ({ id: q.id, name: q.name, face: q.face, bot: q.bot, connected: q.connected, left: q.left, alive: !q.revealed,
         role: q.role && seesRole(q) ? q.role : null, inLove: !!((over || ghost) && this.lovers?.includes(q.id)) })),
       settings: this.settings, problem: lobby ? this.problem() : null,
       deck: (lobby ? this.buildDeck().deck : this.deck).reduce((o, r) => (o[r] = (o[r] || 0) + 1, o), {}),

@@ -31,7 +31,7 @@ body.day #wolf{transform:translate(60px,300px)}
 #title{font-size:clamp(36px,7vw,52px)}
 [data-view=home] #title{font-size:clamp(64px,14vw,120px)}
 #say{font-size:20px;line-height:1.3;font-weight:500;max-width:30em;margin-top:6px;text-wrap:pretty}
-@media(max-width:599px){#say{max-width:78%;font-size:19px}}
+@media(max-width:599px){[data-view=home] #scene{height:300px}#say{max-width:78%;font-size:19px}}
 @media(min-width:900px){#scene{height:clamp(340px,31vw,540px)}}
 #net{background:var(--red);color:#fff;text-align:center;padding:6px;font-weight:700}
 
@@ -48,23 +48,26 @@ main{max-width:1200px;margin:auto;padding:20px 16px 48px}
 .panel.turn{background:var(--red);color:#fff}.panel.turn button{border-color:#fff}
 .panel.turn button.main{background:#fff;color:#8e1f10;border-color:#fff}.panel.turn .soft{color:#ffe3da}
 .with{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}
-.with svg,.cards svg{width:72px;height:72px}
+.with>svg{width:72px;height:72px}
 .glyph{fill:currentColor}
 .time{height:6px;background:#0003;border-radius:3px;overflow:hidden}.time i{display:block;height:100%;background:currentColor;transform-origin:left}
 .cards{display:flex;gap:12px;flex-wrap:wrap}.cards button{display:grid;justify-items:center;padding:12px 18px}
 .cards button[aria-pressed=true]{background:#fff;color:#8e1f10}
-#code-big{font:700 64px/1 "Grenze Gotisch",serif;letter-spacing:.08em}
+#code-big{font-weight:800;font-size:60px;line-height:1;letter-spacing:.12em}
 
 #players{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 #players li{display:flex;flex-direction:column}
 #players button.p{width:100%;flex:1;display:grid;justify-items:center;align-content:start;gap:2px;padding:10px 4px;border-color:transparent;background:var(--card);font-weight:700;line-height:1.15;opacity:1;overflow-wrap:anywhere;position:relative}
-#players .house{width:58px;height:58px}
+#players .pic{position:relative;width:76px;height:76px;margin-bottom:4px}
+.face{display:block;width:100%;height:100%;border-radius:50%}
+.badge{position:absolute;right:-6px;bottom:-4px;width:30px;height:30px;border-radius:50%;background:#f0b04f;color:#2b0d17;display:grid;place-items:center}.badge svg{width:20px;height:20px}
+.dead .face{filter:grayscale(1);opacity:.55}.cross{position:absolute;inset:0;stroke:var(--red);stroke-width:7;stroke-linecap:round;fill:none}
 #players small{font-weight:500;font-size:14px;color:var(--soft)}
 #players button.p:not(:disabled){border-color:var(--ink)}
 #players button.p[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
 #players button.p[aria-pressed=true] small{color:#fff}
 #players .dead button.p{background:transparent;border:2px dashed var(--line)}
-#players .off .house{opacity:.4}
+#players .off .face{opacity:.4}
 .kick{width:100%;min-height:36px;font-size:14px;padding:2px;border:0;text-decoration:underline}
 
 .bars{display:grid;gap:8px}.bars div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:center}
@@ -81,4 +84,21 @@ main{max-width:1200px;margin:auto;padding:20px 16px 48px}
 #pane h3{margin:6px 0 0;font-size:17px}#pane dt{font-weight:800}#pane dd{margin:0 0 10px}
 #chatform{display:flex;gap:8px;margin-top:8px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:4px;font-weight:700;width:max-content;max-width:calc(100vw - 32px);z-index:5}
+
+.card{margin:0;width:100%;max-width:190px;background:#f3e7d3;color:#2b0d17;border-radius:10px;padding:6px;box-shadow:0 2px 0 #0004;text-align:center}
+.card .scene{display:block;width:100%;border-radius:6px}
+.card figcaption{font:700 23px/1 "Grenze Gotisch",serif;padding:8px 2px 6px}
+.card small{display:block;font:500 14px/1.2 "Alegreya Sans",sans-serif;margin-top:3px;color:#6f4a4a}
+.panel.mine{grid-template-columns:minmax(120px,170px) minmax(0,1fr);align-items:center}.mine>div{display:grid;gap:10px}
+.cards button{padding:6px;width:132px}.cards button[aria-pressed=true]{outline:4px solid #f0b04f}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}.hand>div{text-align:center}
+.hand .card{padding:4px}.hand figcaption{font-size:17px;padding:5px 0 3px}.hand small{display:none}
+dialog{width:min(1000px,calc(100vw - 20px));max-height:calc(100vh - 24px);border:0;border-radius:8px;padding:0 16px 20px;background:var(--bg);color:var(--ink);overflow-y:auto}
+dialog::backdrop{background:#000a}
+.dlg-head{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px;margin-top:14px}.gallery .card{max-width:none}.gallery p{margin-top:8px;font-size:16px}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.faces button{padding:8px 4px;border-color:transparent;font-size:15px;display:grid;gap:4px;justify-items:center}.faces .face{width:76px;height:76px}
+.faces button[aria-pressed=true]{background:var(--red);color:#fff}
+#me-face{display:flex;align-items:center;gap:16px;margin-bottom:8px}#me-face .face{width:88px;height:88px}
 @media(prefers-reduced-motion:reduce){*,#art *{transition:none!important}}

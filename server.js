@@ -90,8 +90,8 @@ wss.on('connection', ws => {
       if (m.t === 'ping') return send(ws, { t: 'pong' });
       const find = () => { const r = rooms.get(String(m.code || '').toUpperCase()); if (!r) throw Error('No village has that code.'); return r; };
       if (!me) {
-        if (m.t === 'create') { const r = newRoom(); try { enter(r, r.game.addPlayer(m.name)); } catch (e) { rooms.delete(r.code); throw e; } }
-        else if (m.t === 'join') { const r = find(); enter(r, r.game.addPlayer(m.name)); }
+        if (m.t === 'create') { const r = newRoom(); try { enter(r, r.game.addPlayer(m.name, false, m.face)); } catch (e) { rooms.delete(r.code); throw e; } }
+        else if (m.t === 'join') { const r = find(); enter(r, r.game.addPlayer(m.name, false, m.face)); }
         else if (m.t === 'resume') {
           const r = rooms.get(String(m.code)), p = r?.game.players.find(x => !x.bot && x.token === m.token);
           p ? enter(r, p) : send(ws, { t: 'gone' });
@@ -101,6 +101,7 @@ wss.on('connection', ws => {
       const g = room.game, host = g.host === me.id;
       switch (m.t) {
         case 'act': return g.act(me, m);
+        case 'face': return g.setFace(me, m.face);
         case 'chat': return g.chat(me, m.text);
         case 'leave': { const id = me.id; room.socks.delete(id); room = null; me = null; g.removePlayer(id); return send(ws, { t: 'left' }); }
       }
