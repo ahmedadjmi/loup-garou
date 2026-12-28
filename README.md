@@ -46,3 +46,7 @@ Your friends open the "Same Wi-Fi" address it prints.
 `lang.js` holds everything the narrator says; screen labels and card texts are in `public/client.js`. The cards keep their French names underneath. Two roles were adapted: Cupid is الخطّابة, and the Bear Tamer is مول السلوڨي, whose dog barks.
 
 `game.js` holds the rules and decides what each player may see. `server.js` handles rooms and connections. `public/` is the app. `npm test` checks the rules and plays 300 random games.
+
+## Credits
+
+The wolves in the night scene are adapted from [QGISsvgAnimals](https://github.com/kazuhito84455/QGISsvgAnimals), released into the public domain (Unlicense).
