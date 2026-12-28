@@ -37,7 +37,7 @@ function suggest(n) {
 class Game {
   constructor(code, { scale = 1, onChange = () => {} } = {}) {
     Object.assign(this, { code, scale, onChange, players: [], phase: 'lobby', ids: 0 });
-    this.settings = { auto: true, captain: true, reveal: false, speed: 'normal', debate: 180, size: 8, ...suggest(8) };
+    this.settings = { auto: true, captain: true, reveal: true, speed: 'normal', debate: 180, size: 8, ...suggest(8) };
     this.chats = { village: [], wolves: [], ghosts: [] };
     this.reset();
   }
@@ -649,7 +649,7 @@ class Game {
   view(p) {
     const over = this.phase === 'over', ghost = p.revealed && !p.pending, open = this.settings.reveal, st = this.step, lover = this.loversMet && this.lovers ? this.loverOf(p) : null;
     // Pack members only see each other as "a Werewolf": nobody learns who the White Werewolf is.
-    const roleOf = q => q === p || over || q.known || (open && (q.revealed || ghost)) || (this.sistersMet && p.role === 'sister' && q.role === 'sister') ? q.role
+    const roleOf = q => q === p || over || q.known || (open && q.revealed) || (this.sistersMet && p.role === 'sister' && q.role === 'sister') ? q.role
       : this.wolvesMet && isWolf(p) && isWolf(q) ? 'wolf' : null;
     let step = null;
     if (st && st.type !== 'pause') {
@@ -663,7 +663,7 @@ class Game {
       me: { id: p.id, name: p.name, role: p.role, alive: !p.revealed, ghost, lover: lover?.id || null, notes: p.notes, channel: this.channel(p),
         potions: p.role === 'witch' ? this.potions : null },
       players: this.players.map(q => ({ id: q.id, name: q.name, face: q.face, bot: q.bot, connected: q.connected, left: q.left, alive: !q.revealed,
-        role: q.role ? roleOf(q) : null, silent: q.silent, inLove: !!((over || (ghost && open)) && this.lovers?.includes(q.id)) })),
+        role: q.role ? roleOf(q) : null, silent: q.silent, inLove: !!(over && this.lovers?.includes(q.id)) })),
       settings: this.settings, problem: lobby ? this.problem() : null, balance: lobby ? this.balance() : null, powerless: this.powerless,
       deck: (lobby ? this.buildDeck().deck : this.deck).reduce((o, r) => (o[r] = (o[r] || 0) + 1, o), {}),
       step, log: this.log.slice(-60), tally: this.tally, winner: this.winner, chron: over ? this.chron : null,

@@ -29,7 +29,8 @@ Your friends open the "Same Wi-Fi" address it prints.
 - Base cards: Villager, Werewolf, Seer, Witch, Hunter, Cupid, Little Girl, Thief, and the elected Captain.
 - Expansion cards: Guard, Elder, Village Idiot, Scapegoat, Two Sisters, Fox, Bear Tamer, Raven, Big Bad Wolf, White Werewolf.
 - The host sets the number of players and picks the cards. Villagers fill the other seats, and the deck is shuffled when the game starts. The balance bar is a rough guide.
-- The cards of the dead stay secret until the game ends, for ghosts too. The narrator keeps calling dead roles so nobody can guess. The host can switch this off with "Show the cards of the dead", which is the board game's rule. Some powers still reveal a role when used: Hunter, Scapegoat, Village Idiot, and the Elder when the village loses its powers.
+- A dead player's card is shown to everyone, as in the board game. Dead players never see the cards of the living until the game is over.
+- The host can switch off "Show the cards of the dead" for a harder game. The narrator then keeps calling dead roles so nobody can guess.
 - Neighbours (Fox, Bear Tamer) follow the order of the player list, in a circle, skipping the dead.
 - Pack members see each other as "Werewolf", so nobody knows who the White Werewolf is.
 - Five days in a row without a death end the game with no winner.

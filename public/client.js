@@ -205,7 +205,7 @@ function action() {
     const t = st.type === 'debate' ? 'The village is debating' : st.type === 'ballot' ? `${st.voted.length} of ${st.total} have voted` : st.waiting ? `Waiting for ${esc(nm(st.waiting))}` : 'Waiting';
     out = `<div class="panel"><b>${t}</b>${timer}${host && st.type === 'debate' ? '<div class="row"><button data-do="extend">Add 1 minute</button><button data-do="skip">Vote now</button></div>' : ''}</div>`;
   } else if (S.phase === 'night' && S.me.alive) out = '<div class="panel"><h2>You are asleep</h2><p>Keep your eyes closed. This screen will tell you when it is your turn.</p></div>';
-  if (!S.me.alive && !(st?.mine)) return out + `<div class="panel"><h2>You are dead</h2><p>${S.me.ghost ? `${S.settings.reveal ? 'You can now see every card.' : 'All cards stay secret until the game is over.'} Tell the living nothing. Chat with the other ghosts instead.` : 'Rest in peace.'}</p></div>`;
+  if (!S.me.alive && !(st?.mine)) return out + `<div class="panel"><h2>You are dead</h2><p>${S.me.ghost ? 'The cards of the living stay secret until the game is over. You can chat with the other ghosts, but say nothing to the living.' : 'Rest in peace.'}</p></div>`;
   if (st?.mine && st.type !== 'debate') return out;
   return out + `<div style="margin-top:${out ? 18 : 0}px">${myCard()}</div>`;
 }
@@ -269,7 +269,7 @@ function side() {
 }
 const RULES = `<h3>The goal</h3><p>Villagers win when every werewolf is dead. Werewolves win when everyone else is dead. The White Werewolf wins only as the last one alive. If Cupid joins a werewolf and a human, those two win by being the last alive.</p>
 <h3>Each night</h3><p>The app wakes the roles one by one: Thief, Cupid and the lovers on the first night only, then the Seer, the Fox, the Guard, the Werewolves, the Witch and the Raven.</p><h3>Neighbours</h3><p>For the Fox and the Bear Tamer, the players sit in a circle in the order of the list. Your neighbours are the living players just before and after you. The last player sits next to the first.</p>
-<h3>Each day</h3><p>The app says who died. Their card stays secret until the game is over, unless the host chose to show the cards of the dead. A few powers still give a role away when they are used, such as the Hunter’s last shot. The village debates, then everyone votes at the same time. The Captain counts twice. After a tie there is one more vote between the tied players. If that ties too, nobody dies. Five days in a row without a death end the game with no winner.</p>
+<h3>Each day</h3><p>The app says who died and shows their card, unless the host chose to hide the cards of the dead. Dead players never see the cards of the living until the game is over. The village debates, then everyone votes at the same time. The Captain counts twice. After a tie there is one more vote between the tied players. If that ties too, nobody dies. Five days in a row without a death end the game with no winner.</p>
 <h3>The cards</h3><dl>${Object.values(CARD).map(([a, b, c]) => `<dt>${a} (${b})</dt><dd>${c}</dd>`).join('')}</dl><p><button data-do="cards">See all the cards</button></p>
 <h3>Good manners</h3><p>Never show your screen. The dead say nothing to the living.</p>`;
 

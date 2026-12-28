@@ -9,11 +9,11 @@ function leakCheck(g) {
     const v = g.view(p);
     if (g.phase === 'over' || g.phase === 'lobby') continue;
     assert(!v.chron, 'chronicle leaked');
-    const ghost = p.revealed && !p.pending && g.settings.reveal;
+    
     for (const q of v.players) {
       const real = g.get(q.id);
-      if (q.role && q.id !== p.id && !ghost && !(real.revealed && g.settings.reveal)) assert(real.known || (isWolf(p) && isWolf(real) && g.wolvesMet && q.role === 'wolf') || (p.role === 'sister' && real.role === 'sister' && g.sistersMet), 'role leaked');
-      if (q.inLove) assert(ghost, 'lovers leaked');
+      if (q.role && q.id !== p.id && !(real.revealed && g.settings.reveal)) assert(real.known || (isWolf(p) && isWolf(real) && g.wolvesMet && q.role === 'wolf') || (p.role === 'sister' && real.role === 'sister' && g.sistersMet), 'role leaked');
+      assert(!q.inLove, 'lovers leaked');
     }
     if (v.me.lover) assert(g.lovers.includes(p.id));
     if (!isWolf(p)) assert(!v.chats.wolves.length, 'wolf chat leaked');
@@ -29,7 +29,7 @@ async function one(i) {
   const g = new Game('T', { scale: 0.0004 });
   for (let k = 0; k < n; k++) g.addPlayer('P' + k, true);
   if (i % 2) g.configure({ thief: true, cupid: n > 5, girl: n > 6 });
-  g.configure({ size: n, reveal: i % 4 === 0 });
+  g.configure({ size: n, reveal: i % 4 !== 0 });
   if (i % 3) { // a random hand of expansion cards
     const s = { wolves: 1 }; for (const k of SPECIALS) s[k] = Math.random() < 0.4;
     g.configure(s);
