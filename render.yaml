@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: loup-garou
+    name: chcoun-elthib
     runtime: node
     plan: free
     buildCommand: npm install
