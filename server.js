@@ -3,6 +3,7 @@ const http = require('http'), fs = require('fs'), path = require('path'), crypto
 const { WebSocketServer } = require('ws');
 const { Game } = require('./game');
 const { decide } = require('./bots');
+const { ERR, BOTS } = require('./lang');
 
 const PORT = process.env.PORT || 3000, SCALE = +process.env.TIME_SCALE || 1;
 const PUB = path.join(__dirname, 'public');
@@ -20,11 +21,11 @@ const server = http.createServer((req, res) => {
 });
 
 // ---------- rooms ----------
-const rooms = new Map(), BOTS = ['Margot', 'Basile', 'Odette', 'Firmin', 'Colette', 'Gaspard', 'Lucie', 'Anselme', 'Berthe', 'Clovis', 'Diane', 'Ernest'];
+const rooms = new Map();
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 function newRoom() {
-  if (rooms.size >= 500) throw Error('Too many villages are open right now. Try again later.');
+  if (rooms.size >= 500) throw Error(ERR.busy);
   let code; do code = Array.from({ length: 4 }, () => LETTERS[crypto.randomInt(LETTERS.length)]).join(''); while (rooms.has(code));
   const room = { code, socks: new Map(), seen: Date.now(), queued: false, bots: new Set() };
   room.game = new Game(code, { scale: SCALE, onChange: () => {
@@ -88,7 +89,7 @@ wss.on('connection', ws => {
     if (!m || typeof m !== 'object') return;
     try {
       if (m.t === 'ping') return send(ws, { t: 'pong' });
-      const find = () => { const r = rooms.get(String(m.code || '').toUpperCase()); if (!r) throw Error('No village has that code.'); return r; };
+      const find = () => { const r = rooms.get(String(m.code || '').toUpperCase()); if (!r) throw Error(ERR.noCode); return r; };
       if (!me) {
         if (m.t === 'create') { const r = newRoom(); try { enter(r, r.game.addPlayer(m.name, false, m.face)); } catch (e) { rooms.delete(r.code); throw e; } }
         else if (m.t === 'join') { const r = find(); enter(r, r.game.addPlayer(m.name, false, m.face)); }
@@ -117,7 +118,7 @@ wss.on('connection', ws => {
           const p = g.get(m.id);
           if (!p || p === me || (g.phase !== 'lobby' && p.connected && !p.bot)) return;
           const s = room.socks.get(p.id); room.socks.delete(p.id); g.removePlayer(p.id);
-          if (s) { send(s, { t: 'left', why: 'The host removed you from the village.' }); s.close(); }
+          if (s) { send(s, { t: 'left', why: ERR.kicked }); s.close(); }
         }
       }
     } catch (e) { send(ws, { t: 'error', text: e.message }); }
@@ -127,7 +128,7 @@ wss.on('connection', ws => {
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 30e3).unref();
 
 server.listen(PORT, () => {
-  console.log(`\n  Loup Garou is running.\n\n  On this computer:   http://localhost:${PORT}`);
+  console.log(`\n  شكون الذيب؟ is running.\n\n  On this computer:   http://localhost:${PORT}`);
   for (const list of Object.values(require('os').networkInterfaces())) for (const a of list) if (a.family === 'IPv4' && !a.internal) console.log(`  Same Wi-Fi:         http://${a.address}:${PORT}`);
   console.log('');
 });

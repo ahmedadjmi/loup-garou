@@ -1,6 +1,6 @@
-# Loup Garou
+# شكون الذيب؟
 
-The werewolf card game for 4 to 24 friends (8 or more is best). Everyone plays on their own phone, and the app is the narrator: it wakes each role, collects the votes, and announces who died.
+The Loup Garou (Werewolf) card game, in Tunisian and set in an old medina, for 4 to 24 friends (8 or more is best). Everyone plays on their own phone, and the app is the narrator: it wakes each role, collects the votes, and announces who died.
 
 ## Put it online (friends anywhere)
 
@@ -42,5 +42,7 @@ Your friends open the "Same Wi-Fi" address it prints.
 - If someone runs out of time: Cupid's lovers and the Captain's successor are random; everyone else simply does nothing.
 
 ## Development
+
+`lang.js` holds everything the narrator says; screen labels and card texts are in `public/client.js`. The cards keep their French names underneath. Two roles were adapted: Cupid is الخطّابة, and the Bear Tamer is مول السلوڨي, whose dog barks.
 
 `game.js` holds the rules and decides what each player may see. `server.js` handles rooms and connections. `public/` is the app. `npm test` checks the rules and plays 300 random games.

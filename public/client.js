@@ -5,26 +5,26 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 
 const ROLES = {
-  villager: ['Villager', 'Simple Villageois', 'You have no special power. Watch, argue, and vote out the werewolves.'],
-  wolf: ['Werewolf', 'Loup-Garou', 'Each night, agree with your pack on one victim. By day, pretend to be a villager.'],
-  seer: ['Seer', 'Voyante', 'Each night, look at the true card of one player.'],
-  witch: ['Witch', 'Sorcière', 'You have one healing potion and one poison for the whole game. You see who the wolves attacked, and may use either or both in one night.'],
-  hunter: ['Hunter', 'Chasseur', 'When you die, for any reason, you immediately shoot another player.'],
-  cupid: ['Cupid', 'Cupidon', 'On the first night, make two players fall in love (you may pick yourself). If one dies, so does the other.'],
-  girl: ['Little Girl', 'Petite Fille', 'While the werewolves are awake you may peek at them. If a wolf looks around at that moment, you die instead of their victim.'],
-  guard: ['Guard', 'Salvateur', 'Each night, protect one player from the werewolves. It may be yourself, but never the same player two nights in a row. You cannot protect the Little Girl.'],
-  elder: ['Elder', 'Ancien', 'You survive the first attack by the werewolves. If the village itself kills you (vote, poison or Hunter), every villager loses their power.'],
-  idiot: ['Village Idiot', 'Idiot du Village', 'If the village votes you out, you show your card and stay alive, but you can never vote again.'],
-  scapegoat: ['Scapegoat', 'Bouc Émissaire', 'If the village vote is tied, you die instead. You then decide who may vote the next day.'],
-  sister: ['Sister', 'Deux Sœurs', 'There are two Sisters. On the first night you discover each other, so you have one person you can fully trust.'],
-  fox: ['Fox', 'Renard', 'Each night, point at a player. You learn if there is a werewolf among them and their two neighbours. If there is none, you lose this power.'],
-  bear: ['Bear Tamer', 'Montreur d’Ours', 'Each morning, your bear growls for everyone to hear if one of your two neighbours is a werewolf.'],
-  raven: ['Raven', 'Corbeau', 'Each night, you may mark a player, who starts the next village vote with two votes against them.'],
-  bigbad: ['Big Bad Wolf', 'Grand Méchant Loup', 'You hunt with the pack, then eat a second victim alone, every night until any werewolf has died.'],
-  white: ['White Werewolf', 'Loup-Garou Blanc', 'You hunt with the pack, but you win only if you are the last one alive. Every second night you may kill another werewolf.'],
-  thief: ['Thief', 'Voleur', 'On the first night, look at the two cards left over and swap yours for one of them if you like. If both are werewolves, you must take one.'],
+  villager: ['ولد الحومة', 'Villageois', 'ما عندك حتى قدرة خاصّة. حلّ عينيك، احكي، وصوّت باش تخرّجو الذيوبة.'],
+  wolf: ['الذيب', 'Loup-Garou', 'كل ليلة، تتفاهم مع الذيوبة على فريسة وحدة. وفي النهار، اعمل روحك ولد حومة.'],
+  seer: ['الدڨّازة', 'Voyante', 'كل ليلة، تكشف كارطة لاعب واحد وتعرف حقيقتو.'],
+  witch: ['السحّارة', 'Sorcière', 'عندك دوا شفا واحد وسم واحد للّعبة الكل. تشوف على شكون هجمو الذيوبة، وتنجّم تستعمل واحد ولا الزوز في نفس الليلة.'],
+  hunter: ['الصيّاد', 'Chasseur', 'كي تموت، بأي طريقة، تضرب بالمكحلة وتهزّ معاك لاعب آخر.'],
+  cupid: ['الخطّابة', 'Cupidon', 'في الليلة الأولى، تجمع بين زوز ملاعبية في الغرام (تنجّم تختار روحك). كان واحد فيهم مات، الآخر يموت معاه.'],
+  girl: ['البنيّة', 'Petite Fille', 'وقت الذيوبة فايقين، تنجّم تطلّ عليهم من ورا الباب. كان ذيب تلفّت في نفس اللحظة، تموت إنت في عوض الفريسة.'],
+  guard: ['العسّاس', 'Salvateur', 'كل ليلة، تحمي لاعب من الذيوبة. تنجّم تحمي روحك، أما موش نفس اللاعب ليلتين ورا بعضهم. البنيّة ما تتحماش.'],
+  elder: ['الشيباني', 'Ancien', 'تسلّك من أول هجمة متاع الذيوبة. أما كان الحومة هي اللي قتلتك (بالتصويت، بالسم ولا بالمكحلة)، أولاد الحومة الكل تضيع قدراتهم.'],
+  idiot: ['البهلول', 'Idiot du Village', 'كان الحومة صوّتت باش تخرّجك، تورّي كارطتك وتقعد عايش، أما ما عادش تصوّت بالكل.'],
+  scapegoat: ['كبش الفدا', 'Bouc Émissaire', 'كان التصويت تعادل، تموت إنت في عوضهم. وتختار شكون ينجّم يصوّت غدوة.'],
+  sister: ['الأخت', 'Deux Sœurs', 'ثمّة زوز خوات. في الليلة الأولى تتعرّفو على بعضكم، وهكّا عندك شكون تثيق فيه.'],
+  fox: ['الثعلب', 'Renard', 'كل ليلة، تختار لاعب وتعرف كان ثمّة ذيب بينو وبين زوز جيرانو. كان ما فمّا حتى ذيب، تضيع قدرتك.'],
+  bear: ['مول السلوڨي', 'Montreur d’Ours', 'كل صباح، السلوڨي متاعك ينبح قدّام الناس الكل كان واحد من زوز جيرانك ذيب.'],
+  raven: ['الغراب', 'Corbeau', 'كل ليلة، تنجّم تخلّي ريشة للاعب. يبدا التصويت الجاي بزوز أصوات ضدّو.'],
+  bigbad: ['الذيب الكبير', 'Grand Méchant Loup', 'تصيد مع الذيوبة، ومن بعد تاكل فريسة ثانية وحدك، كل ليلة حتى لين يموت ذيب.'],
+  white: ['الذيب الأبيض', 'Loup-Garou Blanc', 'تصيد مع الذيوبة، أما تربح كان قعدت وحدك حيّ. ليلة إي وليلة لا، تنجّم تغدر بذيب آخر.'],
+  thief: ['السرّاق', 'Voleur', 'في الليلة الأولى، تشوف الزوز كوارط اللي قعدو وتنجّم تبدّل كارطتك بوحدة منهم. كان الزوز ذيوبة، يلزمك تاخو وحدة.'],
 };
-const CARD = { ...ROLES, captain: ['Captain', 'Capitaine', 'Elected by the village on the first morning, on top of their normal card. Their vote counts double, and when they die they name a successor.'] };
+const CARD = { ...ROLES, captain: ['العمدة', 'Capitaine', 'الحومة تنتخبو في الصباح الأول، وتقعد عندو كارطتو العادية زادة. صوتو يتحسب بزوز، وكي يموت يسمّي شكون ياخو بلاصتو.'] };
 const GLYPH = {
   villager: '<path d="M14 4h6v18q0 6 9 7V4h6v25q9-1 9-7V4h6v18q0 12-15 13v25h-6V35Q14 34 14 22z"/>',
   wolf: '<path fill-rule="evenodd" d="M10 6l13 12h18L54 6l2 27-10 14-14 12-14-12L8 33zM19 30l10 5-7 4zM45 30l-10 5 7 4z"/>',
@@ -38,17 +38,27 @@ const GLYPH = {
 };
 const glyph = r => r !== 'captain' && ART.has(r) ? ART.scene(r) : `<svg class="glyph" viewBox="0 0 64 64" aria-hidden="true">${GLYPH[r]}</svg>`;
 const isWolf = r => ['wolf', 'bigbad', 'white'].includes(r);
-const TITLES = { guard: 'The Guard', sister: 'The Two Sisters', fox: 'The Fox', raven: 'The Raven', bigbad: 'The Big Bad Wolf', white: 'The White Werewolf', scapegoat: 'The Scapegoat', lobby: 'The village gathers', deal: 'Your secret card', night: 'Night falls', thief: 'The Thief', cupid: 'Cupid', lovers: 'The Lovers', seer: 'The Seer', wolves: 'The Werewolves', witch: 'The Witch', dawn: 'Daybreak', hunter: 'The Hunter', captain: 'The Captain', debate: 'The debate', vote: 'The vote', over: 'The end' };
+const TITLES = { guard: 'العسّاس', sister: 'الزوز خوات', fox: 'الثعلب', raven: 'الغراب', bigbad: 'الذيب الكبير', white: 'الذيب الأبيض', scapegoat: 'كبش الفدا', lobby: 'الحومة تتلمّ', deal: 'كارطتك السرّية', night: 'الليل طاح', thief: 'السرّاق', cupid: 'الخطّابة', lovers: 'العشّاق', seer: 'الدڨّازة', wolves: 'الذيوبة', witch: 'السحّارة', dawn: 'طلع النهار', hunter: 'الصيّاد', captain: 'العمدة', debate: 'النقاش', vote: 'التصويت', over: 'وفات اللعبة' };
+const HELLO = 'واحد من أصحابك ذيب. اعرفو قبل ما ياكل الحومة الكل.';
+const few = (n, one, two, some, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${some}` : `${n} ${many}`;
+const alive = () => S.players.filter(p => p.alive).length;
 
 // ---------- scenery ----------
 {
-  const house = (x, w, h) => `<path class="roof" d="M${x} 420V${420 - h}l${w / 2}-${w * .55} ${w / 2} ${w * .55}V420z"/><path class="lit" d="M${x + w * .22} ${430 - h}h${w * .2}v22h-${w * .2}zM${x + w * .58} ${430 - h}h${w * .2}v22h-${w * .2}z"/>`;
+  // A medina at the foot of a hill: flat roofs, domes, studded doors and a square minaret.
+  const win = (x, y) => `<path class="trim" d="M${x - 3} ${y - 3}h22v28h-22z"/><path class="lit" d="M${x} ${y}h16v22h-16z"/>`;
+  const house = (x, w, h, dome) => { const y = 420 - h, m = x + w / 2; return (dome ? `<path class="shade" d="M${m - w * .3} ${y}a${w * .3} ${w * .3} 0 01${w * .6} 0z"/><path class="trim" d="M${m - 1.5} ${y - w * .3 - 14}h3v16h-3z"/>` : '')
+    + `<path class="wall" d="M${x} 420V${y}h${w}V420z"/><path class="shade" d="M${x - 4} ${y - 7}h${w + 8}v9h-${w + 8}zM${x + w - 14} ${y + 2}h14V420h-14z"/>` + win(x + w * .16, y + 20) + win(x + w * .56, y + 20)
+    + (h > 84 ? `<path class="trim" d="M${m - 17} 420v-26q17-24 34 0v26z"/><path class="door" d="M${m - 13} 420v-24q13-18 26 0v24z"/>` : ''); };
+  const palm = (x, y) => `<path class="dark" d="M${x - 4} 420q6-60 0-${420 - y}h7q6 60 2 ${420 - y}z"/><path class="dark" d="M${x} ${y}q-34-22-52 12 26-14 52-12zM${x} ${y}q34-22 52 12-26-14-52-12zM${x} ${y}q-30 4-38 36 14-26 38-36zM${x} ${y}q30 4 38 36-14-26-38-36zM${x} ${y}q-14-34-40-26 26 4 40 26zM${x} ${y}q14-34 40-26-26 4-40 26z"/>`;
   const stars = Array.from({ length: 46 }, (_, i) => `<circle cx="${(i * 263) % 1200}" cy="${(i * 97) % 230}" r="${1 + i % 3 * .7}"/>`).join('');
-  $('art').innerHTML = `<g class="stars">${stars}</g><circle class="orb" cx="880" cy="150" r="104"/>
-  <g id="wolf" class="roof"><path d="M800 262l14-52 22-34 8-30-4-36 16-22 3-16 9 10 14-14-1 20 26-26 10 6-14 26-22 22 6 40 22 60 30 34 18 12z"/></g>
-  <path class="hill" d="M0 330q180-90 420-30 180 40 330-34 130-60 250-10 110 40 200 0V420H0z"/>
-  ${[[20, 90, 60], [130, 70, 92], [215, 110, 54], [345, 74, 80], [440, 96, 50], [560, 80, 72], [655, 104, 46], [780, 70, 78], [870, 100, 52], [990, 78, 84], [1085, 100, 56]].map(a => house(...a)).join('')}
-  <path class="roof" d="M520 420V290l14-70 14 70v130z"/>`;
+  $('art').innerHTML = `<g class="stars">${stars}</g><circle class="orb" cx="300" cy="150" r="98"/>
+  <g id="wolf" class="dark"><path transform="translate(1180 0) scale(-1 1)" d="M800 262l14-52 22-34 8-30-4-36 16-22 3-16 9 10 14-14-1 20 26-26 10 6-14 26-22 22 6 40 22 60 30 34 18 12z"/></g>
+  <path class="hill" d="M0 296q110-60 250-46 130 0 260 62 150-40 330-26 190-60 360 36V420H0z"/>
+  ${palm(498, 262)}${palm(1010, 250)}
+  ${[[-20, 96, 84, 0], [92, 104, 112, 1], [212, 88, 78, 0], [296, 84, 92, 0], [430, 92, 74, 0], [534, 98, 100, 1]].map(a => house(...a)).join('')}
+  <g transform="translate(-186 0)"><path class="wall" d="M560 420V236h62V420z"/><path class="shade" d="M604 236h18V420h-18zM554 226h74v12h-74zM576 226v-34h30v34zM572 186h38v8h-38zM578 186q13-24 26 0z"/><path class="trim" d="M589.500 156h3v18h-3zM580 262q11-16 22 0v26h-22zM580 316q11-16 22 0v26h-22z"/><path class="lit" d="M584 265q7-10 14 0v20h-14zM584 319q7-10 14 0v20h-14z"/><circle class="trim" cx="591" cy="154" r="4"/></g>
+  ${[[640, 116, 96, 1], [772, 90, 76, 0], [878, 108, 110, 1], [1002, 92, 82, 0], [1108, 110, 100, 1]].map(a => house(...a)).join('')}`;
 }
 
 let face = parseInt(store.get('lg-face'), 10); if (!(face >= 0 && face < ART.PEOPLE.length)) face = Math.floor(Math.random() * ART.PEOPLE.length);
@@ -56,7 +66,7 @@ let face = parseInt(store.get('lg-face'), 10); if (!(face >= 0 && face < ART.PEO
 // ---------- connection ----------
 let ws, S = null, session = null, skew = 0, tab = 'story', sel = [], selStep = null, peekOpen = false, healOn = false, card = null, hideCard = false, retry = 0, pending = null;
 try { session = JSON.parse(store.get('lg-session')); } catch {}
-const send = o => { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); else toast('Not connected yet. Try again in a second.'); };
+const send = o => { if (ws?.readyState === 1) ws.send(JSON.stringify(o)); else toast('مازلنا ما اتّصلناش. عاود بعد ثانية.'); };
 const act = o => S?.step && send({ t: 'act', step: S.step.id, ...o });
 
 function connect() {
@@ -68,7 +78,7 @@ function connect() {
     else if (m.t === 'joined') { session = { code: m.code, token: m.token }; store.set('lg-session', JSON.stringify(session)); history.replaceState(null, '', '/?v=' + m.code); }
     else if (m.t === 'error') toast(m.text);
     else if (m.t === 'gone' || m.t === 'left') { if (m.why) toast(m.why); goHome(); }
-    else if (m.t === 'replaced') { goHome(true); toast('This village was opened in another tab.'); }
+    else if (m.t === 'replaced') { goHome(true); toast('الحومة تحلّت في بلاصة أخرى.'); }
   };
   ws.onclose = () => { $('net').hidden = false; setTimeout(connect, Math.min(5000, 400 * 2 ** retry++)); };
 }
@@ -84,7 +94,9 @@ let voice = store.get('lg-voice'), spoken = 0, audio;
 const voiceOn = () => voice === null ? !!S && S.host === S.me.id : voice === '1';
 function speak(text) {
   if (!voiceOn() || !window.speechSynthesis) return;
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = .95; u.pitch = .8; speechSynthesis.speak(u);
+  const all = speechSynthesis.getVoices(), ar = all.filter(v => /^ar/i.test(v.lang)), v = ar.find(v => /TN/i.test(v.lang)) || ar[0];
+  if (all.length && !v) { if (!speak.told) { speak.told = true; toast('التليفون هذا ما فيهش صوت عربي. ركّبو من الإعدادات باش تسمع الراوي.'); } return; }
+  const u = new SpeechSynthesisUtterance(text.replace(/[\u2068\u2069]/g, '')); u.lang = v ? v.lang : 'ar-TN'; if (v) u.voice = v; u.rate = .95; speechSynthesis.speak(u);
 }
 function tone(notes) { // [freqFrom, freqTo, start, length, gain]
   if (!voiceOn() || !audio) return;
@@ -103,7 +115,7 @@ addEventListener('pointerdown', () => {
 });
 
 // ---------- state ----------
-const P = id => S.players.find(p => p.id === id), nm = id => P(id)?.name || '?';
+const P = id => S.players.find(p => p.id === id), nm = id => `\u2068${P(id)?.name || '؟'}\u2069`;
 function onState(old) {
   const st = S.step;
   if (!old || old.code !== S.code) spoken = S.log.at(-1)?.id || 0;
@@ -129,12 +141,12 @@ function view() {
   document.body.dataset.view = S ? 'game' : 'home';
   document.body.className = S && ((S.phase === 'day') || (S.phase === 'over' && S.winner.team === 'village')) ? 'day' : 'night';
   $('home').hidden = !!S; $('game').hidden = !S; $('leave').hidden = !S;
-  $('voice').hidden = !S; $('voice').textContent = voiceOn() ? 'Voice on' : 'Voice off'; $('voice').setAttribute('aria-pressed', voiceOn());
-  if (!S) { put('me-face', `${ART.avatar(face)}<button type="button" data-do="faces">Choose my portrait</button>`); $('where').textContent = ''; $('title').textContent = 'Loup Garou'; $('say').textContent = 'Some of your friends are werewolves. Find them before they eat the village.'; return; }
-  $('where').textContent = S.phase === 'lobby' ? '' : S.phase === 'over' ? S.code : S.night ? `${S.phase === 'day' ? 'Day' : 'Night'} ${S.night}` : S.code;
-  $('title').textContent = TITLES[S.scene] || 'Loup Garou';
+  $('voice').hidden = !S; $('voice').textContent = voiceOn() ? 'الصوت محلول' : 'الصوت مسكّر'; $('voice').setAttribute('aria-pressed', voiceOn());
+  if (!S) { put('me-face', `${ART.avatar(face)}<button type="button" data-do="faces">اختار صورتي</button>`); $('where').textContent = ''; $('title').textContent = 'شكون الذيب؟'; $('say').textContent = HELLO; return; }
+  $('where').textContent = S.phase === 'lobby' ? '' : S.phase === 'over' ? S.code : S.night ? `${S.phase === 'day' ? 'النهار' : 'الليلة'} ${S.night}` : S.code;
+  $('title').textContent = TITLES[S.scene] || 'شكون الذيب؟';
   const last = S.log.at(-1);
-  $('say').textContent = S.phase === 'lobby' ? 'Share the code. The game can start when everyone is here.' : last ? last.text : '';
+  $('say').textContent = S.phase === 'lobby' ? 'ابعث الكود لأصحابك. اللعبة تبدا كي يتلمّو الناس الكل.' : last ? last.text : '';
   put('action', action()); put('tally', tally()); put('players', players()); put('setup', S.phase === 'lobby' ? setup() : '');
   side(); tick();
 }
@@ -144,22 +156,22 @@ const cardArt = r => `<figure class="card ${r}">${ART.scene(r)}<figcaption>${CAR
 const panel = (g, title, body, turn) => `<div class="panel ${turn ? 'turn' : ''}"><div class="with">${glyph(g)}<div><h2>${title}</h2>${body}</div></div>`;
 const myCard = () => {
   const r = S.me.role, [en, fr, what] = ROLES[r];
-  if (hideCard) return `<div class="panel"><div class="row"><b>Your card is hidden.</b><button data-do="card">Show my card</button></div></div>`;
+  if (hideCard) return `<div class="panel"><div class="row"><b>كارطتك مخبّية.</b><button data-do="card">ورّيني كارطتي</button></div></div>`;
   const cap = S.captain === S.me.id && S.me.alive;
-  const extra = [S.me.lover && `You are in love with <b>${esc(nm(S.me.lover))}</b>. If one of you dies, so does the other.`,
-    cap && 'You are the Captain. Your vote counts double.',
-    S.powerless && !isWolf(r) && !['cupid', 'thief', 'villager', 'sister'].includes(r) && 'The Elder is dead by the village’s hand. Your power is gone.',
-    S.me.potions && `Healing potion: ${S.me.potions.heal ? 'ready' : 'used'}. Poison: ${S.me.potions.poison ? 'ready' : 'used'}.`].filter(Boolean).map(t => `<p>${t}</p>`).join('');
-  return `<div class="panel mine">${cardArt(r)}<div><p>${what}</p>${extra}<div class="row"><button data-do="card">Hide my card</button><button data-do="cards">All cards</button></div></div></div>`;
+  const extra = [S.me.lover && `إنت و<b>${esc(nm(S.me.lover))}</b> في غرام بعضكم. كان واحد مات، الآخر يموت معاه.`,
+    cap && 'إنت العمدة. صوتك يتحسب بزوز.',
+    S.powerless && !isWolf(r) && !['cupid', 'thief', 'villager', 'sister'].includes(r) && 'الحومة قتلت الشيباني. قدرتك ضاعت.',
+    S.me.potions && `دوا الشفا: ${S.me.potions.heal ? 'حاضر' : 'وفا'}. السم: ${S.me.potions.poison ? 'حاضر' : 'وفا'}.`].filter(Boolean).map(t => `<p>${t}</p>`).join('');
+  return `<div class="panel mine">${cardArt(r)}<div><p>${what}</p>${extra}<div class="row"><button data-do="card">خبّي كارطتي</button><button data-do="cards">الكوارط الكل</button></div></div></div>`;
 };
 
 function action() {
   const st = S.step, host = S.host === S.me.id;
-  if (S.phase === 'lobby') return `<div class="panel"><p>Village code</p><div id="code-big">${esc(S.code)}</div><div class="row"><button class="main" data-do="share">Copy invite link</button><button data-do="faces">Change my portrait</button><button data-do="cards">See all the cards</button><span>${S.players.length} of ${S.settings.size} players here</span></div></div>`;
+  if (S.phase === 'lobby') return `<div class="panel"><p>كود الحومة</p><div id="code-big">${esc(S.code)}</div><div class="row"><button class="main" data-do="share">ابعث الدعوة</button><button data-do="faces">بدّل صورتي</button><button data-do="cards">شوف الكوارط الكل</button><span>حضرو ${S.players.length} من ${S.settings.size}</span></div></div>`;
   if (S.phase === 'over') {
     const won = S.winner.ids.includes(S.me.id);
-    return panel({ wolves: 'wolf', lovers: 'cupid', village: 'villager', nobody: 'raven', white: 'white' }[S.winner.team], S.winner.team === 'nobody' ? 'Nobody wins' : won ? 'You won' : 'You lost',
-      `<p>Your card: ${esc(ROLES[S.me.role][0])}. Open “What really happened” to read every secret move.</p>`, won) + (host ? '<div class="row"><button class="main" data-do="again">Play again</button></div>' : '<p>The host can start another game.</p>') + '</div>';
+    return panel({ wolves: 'wolf', lovers: 'cupid', village: 'villager', nobody: 'raven', white: 'white' }[S.winner.team], S.winner.team === 'nobody' ? 'ما ربح حد' : won ? 'ربحت!' : 'خسرت',
+      `<p>كارطتك كانت: ${esc(ROLES[S.me.role][0])}. حلّ «شنوّة صار بالحق» باش تشوف الأسرار الكل.</p>`, won) + (host ? '<div class="row"><button class="main" data-do="again">طرح آخر</button></div>' : '<p>مول الحومة ينجّم يبدا طرح آخر.</p>') + '</div>';
   }
   const one = sel[0] && esc(nm(sel[0])), dis = c => c ? '' : 'disabled';
   let out = '';
@@ -167,45 +179,45 @@ function action() {
     const turn = (g, t, b, foot = '') => panel(g, t, b, true) + timer + (foot && `<div class="row">${foot}</div>`) + '</div>';
     const go = (label, ok) => `<button class="main" id="go" data-do="go" ${dis(ok)}>${label}</button>`;
     switch (st.type) {
-      case 'deal': return myCard() + (st.ready ? '<p>Waiting for the others to look at their cards…</p>' : '<div class="row" style="margin:14px 0"><button class="main" data-do="ok">I know my role</button></div>') + timer;
-      case 'thief': out = turn('thief', 'Take a card?', `<p>${st.must ? 'Both cards are werewolves. You must take one.' : 'You may swap your card for one of these.'}</p>`,
-        `<div class="cards">${st.cards.map((r, i) => `<button data-card="${i}" aria-pressed="${card === i}">${cardArt(r)}</button>`).join('')}</div>${go('Take this card', card !== null)}${st.must ? '' : '<button data-do="keep">Stay the Thief</button>'}`); break;
-      case 'cupid': out = turn('cupid', 'Choose two lovers', '<p>Tap two players below. You may choose yourself.</p>', go(sel.length === 2 ? `Join ${esc(nm(sel[0]))} and ${esc(nm(sel[1]))}` : 'Choose two players', sel.length === 2)); break;
-      case 'lovers': out = turn('cupid', `You are in love with ${esc(nm(st.lover))}`, '<p>If one of you dies, the other dies too. You cannot vote against each other. If one of you is a werewolf and the other is not, you win only as the last two alive.</p>', st.ready ? '' : '<button class="main" data-do="ok">Go back to sleep</button>'); break;
-      case 'seer': out = turn('seer', 'Whose card will you see?', '<p>Tap a player below.</p>', go(one ? `Look at ${one}` : 'Choose a player', one)); break;
-      case 'seen': out = turn(st.role, `${esc(nm(st.target))} is ${/^[aeiou]/i.test(ROLES[st.role][0]) ? 'an' : 'a'} ${ROLES[st.role][0]}`, '<p>This is saved in your notes.</p>', '<button class="main" data-do="ok">Go back to sleep</button>'); break;
-      case 'sister': out = turn('sister', st.sister ? `${esc(nm(st.sister))} is your sister` : 'You are alone', `<p>${st.sister ? 'You know for certain that they are on the side of the village.' : 'The other Sister card is not held by any player.'}</p>`, st.ready ? '' : '<button class="main" data-do="ok">Go back to sleep</button>'); break;
-      case 'sniff': out = turn('fox', st.found ? 'You smell a werewolf' : 'No werewolf here', `<p>${st.trio.map(i => esc(nm(i))).join(', ')}: ${st.found ? 'at least one of them is a werewolf.' : 'none of them is a werewolf. Your power is gone.'}</p>`, '<button class="main" data-do="ok">Go back to sleep</button>'); break;
-      case 'scapegoat': out = turn('scapegoat', 'Who may vote tomorrow?', '<p>Tap every player you allow to vote.</p>', go(sel.length ? `Allow ${sel.length} to vote` : 'Choose at least one', sel.length)); break;
+      case 'deal': return myCard() + (st.ready ? '<p>نستنّاو في الباقي يشوفو كوارطهم…</p>' : '<div class="row" style="margin:14px 0"><button class="main" data-do="ok">عرفت كارطتي</button></div>') + timer;
+      case 'thief': out = turn('thief', 'تبدّل كارطتك؟', `<p>${st.must ? 'الزوز كوارط ذيوبة. يلزمك تاخو وحدة.' : 'تنجّم تبدّل كارطتك بوحدة من هاذم.'}</p>`,
+        `<div class="cards">${st.cards.map((r, i) => `<button data-card="${i}" aria-pressed="${card === i}">${cardArt(r)}</button>`).join('')}</div>${go('ناخو الكارطة هذي', card !== null)}${st.must ? '' : '<button data-do="keep">نقعد السرّاق</button>'}`); break;
+      case 'cupid': out = turn('cupid', 'اختار زوز عشّاق', '<p>انزل على زوز ملاعبية اللوطة. تنجّم تختار روحك.</p>', go(sel.length === 2 ? `اجمع ${esc(nm(sel[0]))} و${esc(nm(sel[1]))}` : 'اختار زوز ملاعبية', sel.length === 2)); break;
+      case 'lovers': out = turn('cupid', `إنت و${esc(nm(st.lover))} في غرام بعضكم`, '<p>كان واحد فيكم مات، الآخر يموت معاه. ما تنجّموش تصوّتو ضدّ بعضكم. وكان واحد ذيب والآخر لا، تربحو كان قعدتو إنتوما الزوز آخر الأحياء.</p>', st.ready ? '' : '<button class="main" data-do="ok">ارجع ارقد</button>'); break;
+      case 'seer': out = turn('seer', 'كارطة شكون تكشف؟', '<p>انزل على لاعب اللوطة.</p>', go(one ? `اكشف ${one}` : 'اختار لاعب', one)); break;
+      case 'seen': out = turn(st.role, `كارطة ${esc(nm(st.target))}: ${ROLES[st.role][0]}`, '<p>تلقاها مكتوبة في ملاحظاتك.</p>', '<button class="main" data-do="ok">ارجع ارقد</button>'); break;
+      case 'sister': out = turn('sister', st.sister ? `لقيت أختك: ${esc(nm(st.sister))}` : 'إنت وحدك', `<p>${st.sister ? 'تنجّم تثيق: هاذي كارطة من أولاد الحومة.' : 'كارطة الأخت الأخرى ما هي عند حد.'}</p>`, st.ready ? '' : '<button class="main" data-do="ok">ارجع ارقد</button>'); break;
+      case 'sniff': out = turn('fox', st.found ? 'ثمّة ريحة ذيب' : 'ما فمّا حتى ذيب هنا', `<p>${st.trio.map(i => esc(nm(i))).join('، ')}: ${st.found ? 'على الأقل واحد فيهم ذيب.' : 'حتى واحد فيهم ما هو ذيب. ضاعت قدرتك.'}</p>`, '<button class="main" data-do="ok">ارجع ارقد</button>'); break;
+      case 'scapegoat': out = turn('scapegoat', 'شكون يصوّت غدوة؟', '<p>انزل على كل لاعب تخلّيه يصوّت.</p>', go(sel.length ? `خلّي ${sel.length} يصوّتو` : 'اختار على الأقل واحد', sel.length)); break;
       case 'guard': case 'fox': case 'raven': case 'bigbad': case 'white': {
-        const [t, b, verb] = { guard: ['Who will you protect?', 'You cannot choose the same player two nights in a row.', 'Protect'], fox: ['Where will you sniff?', 'You check the player you tap and the living players just before and after them in the list.', 'Sniff around'],
-          raven: ['Leave a feather?', 'The player you mark starts the next vote with two votes against them.', 'Mark'], bigbad: ['Eat a second victim', 'This is your own extra victim.', 'Eat'], white: ['Betray the pack?', 'You may kill one werewolf tonight.', 'Kill'] }[st.type];
-        out = turn(st.type, t, `<p>${b}</p>`, go(one ? `${verb} ${one}` : 'Choose a player', one) + (st.pass ? '<button data-do="pass">Do nothing</button>' : '')); break; }
+        const [t, b, verb] = { guard: ['شكون تحمي الليلة؟', 'ما تنجّمش تختار نفس اللاعب ليلتين ورا بعضهم.', 'احمي'], fox: ['وين تشمّ؟', 'تعرف على اللاعب اللي تختارو وزوز جيرانو في القايمة، اللي قبلو واللي بعدو.', 'شمّ جيهة'],
+          raven: ['تخلّي ريشة؟', 'اللاعب اللي تختارو يبدا التصويت الجاي بزوز أصوات ضدّو.', 'ريشة لـ'], bigbad: ['كول فريسة ثانية', 'الفريسة هذي ليك وحدك.', 'هجوم على'], white: ['تغدر بالذيوبة؟', 'تنجّم تقتل ذيب الليلة.', 'اغدر بـ'] }[st.type];
+        out = turn(st.type, t, `<p>${b}</p>`, go(one ? `${verb} ${one}` : 'اختار لاعب', one) + (st.pass ? '<button data-do="pass">ما نعمل شي</button>' : '')); break; }
       case 'wolves': {
-        const picks = Object.entries(st.picks).map(([w, t]) => `<p>${esc(nm(w))} wants <b>${esc(nm(t))}</b></p>`).join('');
-        out = turn('wolf', 'Choose your victim', `<p>The whole pack must agree, or nobody dies. Talk in the Pack chat.</p>${picks}`,
-          go(one ? `Attack ${one}` : 'Choose a victim', one) + (st.spy ? '<button data-do="look" data-cool="' + st.lookCool + '">Look around for a spy</button>' : '')); break;
+        const picks = Object.entries(st.picks).map(([w, t]) => `<p>${esc(nm(w))} ← <b>${esc(nm(t))}</b></p>`).join('');
+        out = turn('wolf', 'اختارو الفريسة', `<p>يلزم الذيوبة الكل يتفاهمو، وإلّا ما يموت حد. احكيو في شات الذيوبة.</p>${picks}`,
+          go(one ? `هجوم على ${one}` : 'اختار فريسة', one) + (st.spy ? '<button data-do="look" data-cool="' + st.lookCool + '">تلفّت، بالكشي ثمّة شكون يتجسّس</button>' : '')); break;
       }
-      case 'girl': out = turn('girl', st.open ? 'Your eyes are open' : 'Dare to peek?',
-        st.open ? `<p>Keep them open for four seconds to glimpse a wolf. Close them if you are scared.</p>${st.eyeing.length ? `<p>They are looking at <b>${st.eyeing.map(i => esc(nm(i))).join(', ')}</b>.</p>` : ''}${st.heard.map(t => `<p>“${esc(t)}”</p>`).join('')}`
-          : st.glimpse ? `<p>You saw a shape: <b>${st.glimpse.map(i => esc(nm(i))).join(' or ')}</b> is a Werewolf.</p>` : '<p>Open your eyes to hear the wolves and glimpse one of them. If a wolf looks around at that moment, you die.</p>',
-        st.open ? '<button class="main" data-do="shut">Close my eyes</button>' : `<button class="main" data-do="peek" data-cool="${st.cool}">Peek</button>`); break;
-      case 'witch': out = turn('witch', 'Your potions', `<p>${st.victims.length ? `<b>${st.victims.map(i => esc(nm(i))).join('</b> and <b>')}</b> ${st.victims.length > 1 ? 'were' : 'was'} attacked tonight.` : st.quiet ? 'Nobody was attacked tonight.' : 'You have no healing potion left, so you cannot tell who was attacked.'}</p>${st.poison ? '<p>To poison someone, tap them below.</p>' : '<p>Your poison is used up.</p>'}`,
-        st.victims.map(i => `<button data-heal="${i}" aria-pressed="${healOn === i}">${healOn === i ? 'Healing ' + esc(nm(i)) + '. Undo' : 'Heal ' + esc(nm(i))}</button>`).join('') +
-        go([healOn && 'Heal', one && `Poison ${one}`].filter(Boolean).join(' and ').replace('and P', 'and p') || 'Do nothing', true)); break;
-      case 'hunter': out = turn('hunter', 'Your last shot', '<p>You are dying. Tap the player you take with you.</p>', go(one ? `Shoot ${one}` : 'Choose a target', one)); break;
-      case 'successor': out = turn('captain', 'Name a new Captain', '<p>Tap the player who takes over your double vote.</p>', go(one ? `Choose ${one}` : 'Choose a player', one)); break;
+      case 'girl': out = turn('girl', st.open ? 'قاعد تطلّ عليهم' : 'تتجرّأ تطلّ؟',
+        st.open ? `<p>اصبر أربعة ثواني باش تلمح ذيب. كان خفت، سكّر الباب.</p>${st.eyeing.length ? `<p>عينيهم على <b>${st.eyeing.map(i => esc(nm(i))).join('، ')}</b>.</p>` : ''}${st.heard.map(t => `<p>«${esc(t)}»</p>`).join('')}`
+          : st.glimpse ? `<p>ريت خيال: الذيب هو <b>${st.glimpse.map(i => esc(nm(i))).join(' ولا ')}</b>.</p>` : '<p>طلّ من ورا الباب باش تسمع الذيوبة وتلمح واحد فيهم. كان ذيب تلفّت في نفس اللحظة، تموت.</p>',
+        st.open ? '<button class="main" data-do="shut">سكّر الباب</button>' : `<button class="main" data-do="peek" data-cool="${st.cool}">طلّ</button>`); break;
+      case 'witch': out = turn('witch', 'الدوا والسم', `<p>${st.victims.length ? `<b>${st.victims.map(i => esc(nm(i))).join('</b> و<b>')}</b>: الذيوبة هجمو الليلة.` : st.quiet ? 'الليلة ما تهجم على حد.' : 'دوا الشفا وفا، وما تنجّمش تعرف شكون تهجم عليه.'}</p>${st.poison ? '<p>باش تسمّم لاعب، انزل عليه اللوطة.</p>' : '<p>السم وفا.</p>'}`,
+        st.victims.map(i => `<button data-heal="${i}" aria-pressed="${healOn === i}">${healOn === i ? 'باش نداوي ' + esc(nm(i)) + ' (بطّل)' : 'داوي ' + esc(nm(i))}</button>`).join('') +
+        go([healOn && 'داوي', one && `سمّم ${one}`].filter(Boolean).join(' و') || 'ما نعمل شي', true)); break;
+      case 'hunter': out = turn('hunter', 'آخر كرطوشة', '<p>إنت قاعد تموت. اختار شكون تهزّ معاك.</p>', go(one ? `اضرب ${one}` : 'اختار لاعب', one)); break;
+      case 'successor': out = turn('captain', 'سمّي عمدة جديد', '<p>اختار شكون ياخو بلاصتك وصوتك اللي بزوز.</p>', go(one ? `نختار ${one}` : 'اختار لاعب', one)); break;
       case 'debate': { const me = st.ready.includes(S.me.id);
-        out = `<div class="panel"><h2>Find the werewolves</h2><p>Talk out loud, on a call, or in the Village chat.</p>${timer}<div class="row"><button class="main" data-do="ok">${me ? 'Wait, keep talking' : 'I am ready to vote'}</button><span>${st.ready.length} of ${S.players.filter(p => p.alive).length} ready</span>${host ? '<button data-do="extend">Add 1 minute</button><button data-do="skip">Vote now</button>' : ''}</div></div>`; break; }
-      case 'ballot': out = turn(st.kind === 'captain' ? 'captain' : 'target', st.kind === 'captain' ? 'Elect the Captain' : 'Who should die?',
-        `<p>${st.round === 2 ? 'Second round: only the tied players. ' : ''}${st.chose ? `You voted for <b>${esc(nm(st.chose))}</b>. You can still change it.` : 'Votes stay secret until everyone has voted.'}</p>`,
-        go(one ? (st.chose === sel[0] ? 'Vote sent' : `Vote for ${one}`) : 'Choose a player', one && st.chose !== sel[0]) + `<span>${st.voted.length} of ${st.total} voted</span>`); break;
+        out = `<div class="panel"><h2>لوّجو على الذيوبة</h2><p>احكيو مع بعضكم، في التليفون، ولا في شات الحومة.</p>${timer}<div class="row"><button class="main" data-do="ok">${me ? 'استنّى، مازلنا نحكيو' : 'حاضر للتصويت'}</button><span>حضرو ${st.ready.length} من ${alive()}</span>${host ? '<button data-do="extend">زيد دقيقة</button><button data-do="skip">صوّتو توّا</button>' : ''}</div></div>`; break; }
+      case 'ballot': out = turn(st.kind === 'captain' ? 'captain' : 'target', st.kind === 'captain' ? 'انتخبو العمدة' : 'شكون نخرّجو؟',
+        `<p>${st.round === 2 ? 'الدورة الثانية: كان اللي تعادلو. ' : ''}${st.chose ? `صوّت على <b>${esc(nm(st.chose))}</b>. مازلت تنجّم تبدّل.` : 'الأصوات سرّية حتى لين الناس الكل تصوّت.'}</p>`,
+        go(one ? (st.chose === sel[0] ? 'صوتك وصل' : `صوّت على ${one}`) : 'اختار لاعب', one && st.chose !== sel[0]) + `<span>صوّتو ${st.voted.length} من ${st.total}</span>`); break;
     }
   } else if (st) {
-    const t = st.type === 'debate' ? 'The village is debating' : st.type === 'ballot' ? `${st.voted.length} of ${st.total} have voted` : st.waiting ? `Waiting for ${esc(nm(st.waiting))}` : 'Waiting';
-    out = `<div class="panel"><b>${t}</b>${timer}${host && st.type === 'debate' ? '<div class="row"><button data-do="extend">Add 1 minute</button><button data-do="skip">Vote now</button></div>' : ''}</div>`;
-  } else if (S.phase === 'night' && S.me.alive) out = '<div class="panel"><h2>You are asleep</h2><p>Keep your eyes closed. This screen will tell you when it is your turn.</p></div>';
-  if (!S.me.alive && !(st?.mine)) return out + `<div class="panel"><h2>You are dead</h2><p>${S.me.ghost ? 'The cards of the living stay secret until the game is over. You can chat with the other ghosts, but say nothing to the living.' : 'Rest in peace.'}</p></div>`;
+    const t = st.type === 'debate' ? 'الحومة تتناقش' : st.type === 'ballot' ? `صوّتو ${st.voted.length} من ${st.total}` : st.waiting ? `نستنّاو في ${esc(nm(st.waiting))}` : 'نستنّاو';
+    out = `<div class="panel"><b>${t}</b>${timer}${host && st.type === 'debate' ? '<div class="row"><button data-do="extend">زيد دقيقة</button><button data-do="skip">صوّتو توّا</button></div>' : ''}</div>`;
+  } else if (S.phase === 'night' && S.me.alive) out = '<div class="panel"><h2>إنت راقد توّا</h2><p>غمّض عينيك. التليفون يقلّك كي يجي دورك.</p></div>';
+  if (!S.me.alive && !(st?.mine)) return out + `<div class="panel"><h2>خرجت من اللعبة</h2><p>${S.me.ghost ? 'كوارط الأحياء تقعد سرّية حتى لين توفى اللعبة. تنجّم تحكي مع الأرواح الأخرى، أما ما تقول شي للأحياء.' : 'ربّي يرحمك.'}</p></div>`;
   if (st?.mine && st.type !== 'debate') return out;
   return out + `<div style="margin-top:${out ? 18 : 0}px">${myCard()}</div>`;
 }
@@ -213,18 +225,18 @@ function action() {
 function tally() {
   const t = S.tally; if (!t || S.phase !== 'day') return '';
   const rows = Object.entries(t.score).sort((a, b) => b[1] - a[1]), max = Math.max(1, ...rows.map(r => r[1]));
-  return rows.length ? `<div class="panel"><h2>How everyone voted</h2><div class="bars">${rows.map(([id, n]) => `<div><b>${esc(nm(id))}</b><span><i style="width:${n / max * 100}%">${n}</i></span><small>${Object.entries(t.votes).filter(v => v[1] === id).map(([v]) => esc(nm(v)) + (t.kind === 'lynch' && v === S.captain ? ' (Captain, ×2)' : '')).concat(t.mark === id ? ['the Raven, ×2'] : []).join(', ')}</small></div>`).join('')}</div></div>` : '';
+  return rows.length ? `<div class="panel"><h2>شكون صوّت على شكون</h2><div class="bars">${rows.map(([id, n]) => `<div><b>${esc(nm(id))}</b><span><i style="width:${n / max * 100}%">${n}</i></span><small>${Object.entries(t.votes).filter(v => v[1] === id).map(([v]) => esc(nm(v)) + (t.kind === 'lynch' && v === S.captain ? ' (العمدة، ×2)' : '')).concat(t.mark === id ? ['الغراب، ×2'] : []).join('، ')}</small></div>`).join('')}</div></div>` : '';
 }
 
 function players() {
   const st = S.step, host = S.host === S.me.id;
   return S.players.map(p => {
     const can = st?.mine && st.targets?.includes(p.id), on = can && sel.includes(p.id);
-    const tags = [p.id === S.me.id && 'you', p.id === S.host && S.phase === 'lobby' && 'host', S.captain === p.id && p.alive && 'Captain', p.role && !(hideCard && S.phase !== 'over' && p.id === S.me.id) && ROLES[p.role][0], (p.inLove || (p.id === S.me.lover && !hideCard)) && 'in love',
-      p.silent && p.alive && 'cannot vote', st?.voted?.includes(p.id) && 'voted', st?.ready?.includes?.(p.id) && 'ready', p.bot ? 'bot' : p.left ? 'left' : !p.connected && 'offline'].filter(Boolean);
+    const tags = [p.id === S.me.id && 'إنت', p.id === S.host && S.phase === 'lobby' && 'مول الحومة', S.captain === p.id && p.alive && 'العمدة', p.role && !(hideCard && S.phase !== 'over' && p.id === S.me.id) && ROLES[p.role][0], (p.inLove || (p.id === S.me.lover && !hideCard)) && 'عاشق',
+      p.silent && p.alive && 'ما يصوّتش', st?.voted?.includes(p.id) && 'صوّت', st?.ready?.includes?.(p.id) && 'حاضر', p.bot ? 'روبو' : p.left ? 'خرج' : !p.connected && 'مقطوع'].filter(Boolean);
     const art = `<span class="pic">${ART.avatar(p.face)}${S.captain === p.id && p.alive ? `<i class="badge">${glyph('captain')}</i>` : ''}${p.alive ? '' : '<svg class="cross" viewBox="0 0 100 100"><path d="M12 12 88 88M88 12 12 88"/></svg>'}</span>`;
-    const kick = host && p.id !== S.me.id && !p.left && (S.phase === 'lobby' || (!p.connected && S.phase !== 'over')) ? `<button class="kick" data-kick="${p.id}">Remove</button>` : '';
-    return `<li class="${p.alive ? '' : 'dead'} ${p.connected ? '' : 'off'}"><button class="p" id="pl-${p.id}" data-pick="${p.id}" aria-pressed="${!!on}" ${can ? '' : 'disabled'}>${art}<span>${esc(p.name)}</span><small>${tags.join(', ')}</small></button>${kick}</li>`;
+    const kick = host && p.id !== S.me.id && !p.left && (S.phase === 'lobby' || (!p.connected && S.phase !== 'over')) ? `<button class="kick" data-kick="${p.id}">نحّيه</button>` : '';
+    return `<li class="${p.alive ? '' : 'dead'} ${p.connected ? '' : 'off'}"><button class="p" id="pl-${p.id}" data-pick="${p.id}" aria-pressed="${!!on}" ${can ? '' : 'disabled'}>${art}<span dir="auto">${esc(p.name)}</span><small>${tags.join('، ')}</small></button>${kick}</li>`;
   }).join('');
 }
 
@@ -232,46 +244,47 @@ function setup() {
   const s = S.settings, host = S.host === S.me.id;
   const chk = (k, label) => `<label><input type="checkbox" id="s-${k}" data-set="${k}" ${s[k] ? 'checked' : ''} ${host ? '' : 'disabled'}>${label}</label>`;
   const opt = (k, label, list) => `<label>${label}<select id="s-${k}" data-set="${k}" ${host ? '' : 'disabled'}>${list.map(([v, t]) => `<option value="${v}" ${s[k] == v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`;
-  const step = (k, label, lo, hi) => `<div class="stepper"><b>${label}</b>${host ? `<button id="less-${k}" data-do="more" data-key="${k}" data-by="-1" aria-label="Fewer" ${s[k] <= lo ? 'disabled' : ''}>−</button>` : ''}<output>${s[k]}</output>${host ? `<button id="more-${k}" data-do="more" data-key="${k}" data-by="1" aria-label="More" ${s[k] >= hi ? 'disabled' : ''}>+</button>` : ''}</div>`;
+  const step = (k, label, lo, hi) => `<div class="stepper"><b>${label}</b>${host ? `<button id="less-${k}" data-do="more" data-key="${k}" data-by="-1" aria-label="نقّص" ${s[k] <= lo ? 'disabled' : ''}>−</button>` : ''}<output>${s[k]}</output>${host ? `<button id="more-${k}" data-do="more" data-key="${k}" data-by="1" aria-label="زيد" ${s[k] >= hi ? 'disabled' : ''}>+</button>` : ''}</div>`;
   const seats = s.size, v = S.deck.villager || 0, bal = S.balance;
-  const mood = bal < -5 ? 'The werewolves have the advantage' : bal > 5 ? 'The village has the advantage' : 'Well balanced';
+  const mood = bal < -5 ? 'الذيوبة أقوى' : bal > 5 ? 'الحومة أقوى' : 'متوازنة';
   const pos = Math.max(4, Math.min(96, 50 + bal * 4));
-  const group = (title, keys) => `<h3>${title}</h3><div class="picker">${keys.map(k => `<div class="${s[k] ? 'in' : ''}"><button id="c-${k}" data-do="toggle" data-key="${k}" aria-pressed="${!!s[k]}" ${host ? '' : 'disabled'}>${ART.scene(k)}<b>${ROLES[k][0]}${k === 'sister' ? ' ×2' : ''}</b></button><button class="kick" data-info="${k}">What it does</button></div>`).join('')}</div>`;
-  const summary = Object.entries(S.deck).map(([r, n]) => `${n} ${n > 1 ? { wolf: 'Werewolves', villager: 'Villagers', sister: 'Sisters' }[r] : ROLES[r][0]}`).join(', ');
-  return `<div class="panel"><h2>${host ? 'Build the deck' : 'The cards in play'}</h2>
-  <div class="steps">${step('size', 'Players', Math.max(4, S.players.length), 24)}${step('wolves', 'Werewolves', 1, 6)}</div>
-  <div class="balance" role="img" aria-label="${mood}"><i style="left:${pos}%"></i></div><p class="ends"><span>Werewolves</span><b>${mood}</b><span>Village</span></p>
-  <p>${summary}.${s.thief ? ' Two of these cards stay in the centre for the Thief.' : ''}</p>
-  ${host ? `<p class="soft">Tap a card to add or remove it. Simple villagers fill the other seats.</p><div class="row"><button data-do="auto" ${s.auto ? 'disabled' : ''}>${s.auto ? 'Using the suggested cards' : `Suggest cards for ${seats} players`}</button></div>` : `<p class="soft">${esc(nm(S.host))} is choosing the cards. They will be dealt at random.</p>`}
-  ${group('Village', ['seer', 'witch', 'hunter', 'girl', 'guard', 'elder', 'idiot', 'scapegoat', 'sister', 'fox', 'bear', 'raven'])}${group('Wolves', ['bigbad', 'white'])}${group('Troublemakers', ['cupid', 'thief'])}
-  <h3>Rules</h3><div class="opts">${chk('captain', 'Elect a Captain')}${chk('reveal', 'Show the cards of the dead')}${opt('debate', 'Debate', [[60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min'], [480, '8 min']])}${opt('speed', 'Turn timers', [['fast', 'Fast'], ['normal', 'Normal'], ['relaxed', 'Relaxed']])}</div>
-  ${host ? `${S.problem ? `<p><b>${esc(S.problem)}</b></p>` : ''}<div class="row"><button class="main" data-do="start" ${S.problem ? 'disabled' : ''}>Deal the cards and start</button><button data-do="bot">Add a practice bot</button></div>` : ''}</div>`;
+  const group = (title, keys) => `<h3>${title}</h3><div class="picker">${keys.map(k => `<div class="${s[k] ? 'in' : ''}"><button id="c-${k}" data-do="toggle" data-key="${k}" aria-pressed="${!!s[k]}" ${host ? '' : 'disabled'}>${ART.scene(k)}<b>${ROLES[k][0]}${k === 'sister' ? ' ×2' : ''}</b></button><button class="kick" data-info="${k}">شنوّة تعمل</button></div>`).join('')}</div>`;
+  const summary = Object.entries(S.deck).map(([r, n]) => r === 'wolf' ? few(n, 'ذيب', 'زوز ذيوبة', 'ذيوبة', 'ذيب') : r === 'villager' ? few(n, 'ولد حومة', 'زوز أولاد حومة', 'أولاد حومة', 'ولد حومة') : r === 'sister' ? 'زوز خوات' : ROLES[r][0]).join('، ');
+  return `<div class="panel"><h2>${host ? 'حضّر الكوارط' : 'الكوارط اللي باش نلعبو بيهم'}</h2>
+  <div class="steps">${step('size', 'الملاعبية', Math.max(4, S.players.length), 24)}${step('wolves', 'الذيوبة', 1, 6)}</div>
+  <div class="balance" role="img" aria-label="${mood}"><i style="left:${pos}%"></i></div><p class="ends"><span>الذيوبة</span><b>${mood}</b><span>الحومة</span></p>
+  <p>${summary}.${s.thief ? ' زوز كوارط منهم يقعدو في الوسط للسرّاق.' : ''}</p>
+  ${host ? `<p class="soft">انزل على كارطة باش تزيدها ولا تنحّيها. البلايص الأخرى يتعبّاو بأولاد الحومة.</p><div class="row"><button data-do="auto" ${s.auto ? 'disabled' : ''}>${s.auto ? 'هاذم الكوارط المقترحة' : `اقترح كوارط لـ${few(seats, 'لاعب', 'زوز', 'لاعبين', 'لاعب')}`}</button></div>` : `<p class="soft">${esc(nm(S.host))} قاعد يختار في الكوارط. يتفرّقو بالزهر.</p>`}
+  ${group('الحومة', ['seer', 'witch', 'hunter', 'girl', 'guard', 'elder', 'idiot', 'scapegoat', 'sister', 'fox', 'bear', 'raven'])}${group('الذيوبة', ['bigbad', 'white'])}${group('المشوّشين', ['cupid', 'thief'])}
+  <h3>القوانين</h3><div class="opts">${chk('captain', 'ننتخبو عمدة')}${chk('reveal', 'نورّيو كوارط اللي يموتو')}${opt('debate', 'وقت النقاش', [[60, 'دقيقة'], [120, 'دقيقتين'], [180, '3 دقايق'], [300, '5 دقايق'], [480, '8 دقايق']])}${opt('speed', 'وقت كل دور', [['fast', 'فيسع'], ['normal', 'عادي'], ['relaxed', 'على مهل']])}</div>
+  ${host ? `${S.problem ? `<p><b>${esc(S.problem)}</b></p>` : ''}<div class="row"><button class="main" data-do="start" ${S.problem ? 'disabled' : ''}>فرّق الكوارط وابدا</button><button data-do="bot">زيد روبو</button></div>` : ''}</div>`;
 }
 
 function side() {
-  const tabs = [['story', 'Story'], S.phase === 'over' && ['secret', 'What really happened'], ['village', S.phase === 'lobby' || S.phase === 'over' ? 'Chat' : 'Village'],
-    (isWolf(S.me.role) && S.phase !== 'over' && S.phase !== 'lobby') && ['wolves', 'Pack'], S.me.ghost && S.phase !== 'over' && ['ghosts', 'Ghosts'], S.me.role && ['notes', 'My notes'], ['rules', 'Rules']].filter(Boolean);
+  const tabs = [['story', 'الحكاية'], S.phase === 'over' && ['secret', 'شنوّة صار بالحق'], ['village', S.phase === 'lobby' || S.phase === 'over' ? 'الشات' : 'شات الحومة'],
+    (isWolf(S.me.role) && S.phase !== 'over' && S.phase !== 'lobby') && ['wolves', 'شات الذيوبة'], S.me.ghost && S.phase !== 'over' && ['ghosts', 'الأرواح'], S.me.role && ['notes', 'ملاحظاتي'], ['rules', 'القوانين']].filter(Boolean);
   if (!tabs.some(t => t[0] === tab)) tab = 'story';
   put('tabs', tabs.map(([k, t]) => `<button role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${k === tab}">${t}</button>`).join(''));
   const none = t => `<p class="soft">${t}</p>`;
   let h;
-  if (tab === 'story') h = S.log.map(l => `<p class="${l.tone}">${esc(l.text)}</p>`).join('') || none('The story of your village will be written here.');
-  else if (tab === 'secret') { let n = 0; h = (S.chron || []).map(c => (c.night !== n ? (n = c.night, `<h3>Night ${n}</h3>`) : '') + `<p>${esc(c.text)}</p>`).join('') || none('Nothing secret happened.'); }
-  else if (tab === 'notes') h = S.me.notes.map(n => `<p>${n.night ? `Night ${n.night}: ` : ''}${esc(n.text)}</p>`).join('');
+  if (tab === 'story') h = S.log.map(l => `<p class="${l.tone}">${esc(l.text)}</p>`).join('') || none('حكاية الحومة باش تتكتب هنا.');
+  else if (tab === 'secret') { let n = 0; h = (S.chron || []).map(c => (c.night !== n ? (n = c.night, `<h3>الليلة ${n}</h3>`) : '') + `<p>${esc(c.text)}</p>`).join('') || none('ما صار حتى سر.'); }
+  else if (tab === 'notes') h = S.me.notes.map(n => `<p>${n.night ? `الليلة ${n.night}: ` : ''}${esc(n.text)}</p>`).join('');
   else if (tab === 'rules') h = RULES;
-  else h = S.chats[tab].map(c => `<p><b>${esc(c.name)}</b> ${esc(c.text)}</p>`).join('') || none(tab === 'wolves' ? 'Only the pack can read this.' : tab === 'ghosts' ? 'Only the dead can read this.' : 'No messages yet.');
+  else h = S.chats[tab].map(c => `<p><b><bdi>${esc(c.name)}</bdi>:</b> <bdi>${esc(c.text)}</bdi></p>`).join('') || none(tab === 'wolves' ? 'كان الذيوبة ينجّمو يقراو هنا.' : tab === 'ghosts' ? 'كان الأرواح تنجّم تقرا هنا.' : 'مازال ما ثمّة حتى ميساج.');
   const pane = $('pane'), end = tab !== 'rules' && (pane.scrollHeight - pane.scrollTop - pane.clientHeight < 60 || pane.dataset.tab !== tab);
   if (pane.dataset.tab !== tab) { pane.dataset.tab = tab; if (tab === 'rules') pane.scrollTop = 0; }
   put('pane', h); if (end) pane.scrollTop = pane.scrollHeight;
   const chat = ['village', 'wolves', 'ghosts'].includes(tab), may = S.me.channel === tab;
   $('chatform').hidden = !chat; $('msg').disabled = !may; $('chatform').querySelector('button').disabled = !may;
-  $('msg').placeholder = may ? 'Write a message' : S.me.ghost ? 'The dead cannot speak here' : 'You can write here when it is time';
+  $('msg').placeholder = may ? 'اكتب ميساج' : S.me.ghost ? 'الأرواح ما تحكيش هنا' : 'تنجّم تكتب هنا كي يجي الوقت';
 }
-const RULES = `<h3>The goal</h3><p>Villagers win when every werewolf is dead. Werewolves win when everyone else is dead. The White Werewolf wins only as the last one alive. If Cupid joins a werewolf and a human, those two win by being the last alive.</p>
-<h3>Each night</h3><p>The app wakes the roles one by one: Thief, Cupid and the lovers on the first night only, then the Seer, the Fox, the Guard, the Werewolves, the Witch and the Raven.</p><h3>Neighbours</h3><p>For the Fox and the Bear Tamer, the players sit in a circle in the order of the list. Your neighbours are the living players just before and after you. The last player sits next to the first.</p>
-<h3>Each day</h3><p>The app says who died and shows their card, unless the host chose to hide the cards of the dead. Dead players never see the cards of the living until the game is over. The village debates, then everyone votes at the same time. The Captain counts twice. After a tie there is one more vote between the tied players. If that ties too, nobody dies. Five days in a row without a death end the game with no winner.</p>
-<h3>The cards</h3><dl>${Object.values(CARD).map(([a, b, c]) => `<dt>${a} (${b})</dt><dd>${c}</dd>`).join('')}</dl><p><button data-do="cards">See all the cards</button></p>
-<h3>Good manners</h3><p>Never show your screen. The dead say nothing to the living.</p>`;
+const RULES = `<h3>شكون يربح؟</h3><p>الحومة تربح كي يموتو الذيوبة الكل. الذيوبة يربحو كي يموتو الباقي الكل. الذيب الأبيض يربح كان قعد وحدو. وكان الخطّابة جمعت ذيب مع واحد من الحومة، العشّاق يربحو كان قعدو هوما الزوز آخر الأحياء.</p>
+<h3>في الليل</h3><p>اللعبة تفيّق الأدوار واحد ورا واحد. السرّاق، الخطّابة، العشّاق والخوات كان في الليلة الأولى، ومن بعد الدڨّازة، الثعلب، العسّاس، الذيوبة، السحّارة والغراب.</p>
+<h3>الجيران</h3><p>للثعلب ومول السلوڨي، الملاعبية قاعدين في دورة على حسب القايمة. جيرانك هوما الأحياء اللي قبلك واللي بعدك طول، واللخر في القايمة جار الأول.</p>
+<h3>في النهار</h3><p>اللعبة تقول شكون مات وتورّي كارطتو، إلّا كان مول الحومة اختار يخبّي الكوارط. اللي يموت ما يشوفش كوارط الأحياء حتى لين توفى اللعبة. الحومة تتناقش، ومن بعد الناس الكل تصوّت في نفس الوقت. صوت العمدة بزوز. كان تعادلو، ثمّة دورة ثانية بين اللي تعادلو، وكان عاودو تعادلو ما يخرج حد. خمسة أيام بلا موت: اللعبة توفى وما يربح حد.</p>
+<h3>الكوارط</h3><dl>${Object.values(CARD).map(([a, b, c]) => `<dt>${a} (<bdi>${b}</bdi>)</dt><dd>${c}</dd>`).join('')}</dl><p><button data-do="cards">شوف الكوارط الكل</button></p>
+<h3>الأصول</h3><p>ما تورّي شاشتك لحد. واللي مات، ما يقول حتى كلمة للأحياء.</p>`;
 
 function tick() {
   if (!S) return;
@@ -300,20 +313,20 @@ document.addEventListener('click', e => {
   }
   switch (d.do) {
     case 'close': return $('dlg').close();
-    case 'cards': return open('All the cards', `<p>${Object.keys(CARD).length} cards. The host chooses which ones are in play.</p><div class="gallery">${Object.keys(CARD).map(r => `<div>${cardArt(r)}<p>${CARD[r][2]}</p></div>`).join('')}</div>`);
-    case 'faces': return open('Choose your portrait', `<div class="faces">${ART.PEOPLE.map((a, i) => { const by = S?.players.find(p => p.face === i && p.id !== S.me.id), on = i === myFace(); return `<button data-face="${i}" aria-pressed="${on}" ${by ? 'disabled' : ''}>${ART.avatar(i)}<span>${by ? esc(by.name) : a[0]}</span></button>`; }).join('')}</div>`);
+    case 'cards': return open('الكوارط الكل', `<p>${Object.keys(CARD).length} كارطة. مول الحومة يختار بشنوّة باش تلعبو.</p><div class="gallery">${Object.keys(CARD).map(r => `<div>${cardArt(r)}<p>${CARD[r][2]}</p></div>`).join('')}</div>`);
+    case 'faces': return open('اختار صورتك', `<div class="faces">${ART.PEOPLE.map((a, i) => { const by = S?.players.find(p => p.face === i && p.id !== S.me.id), on = i === myFace(); return `<button data-face="${i}" aria-pressed="${on}" ${by ? 'disabled' : ''}>${ART.avatar(i)}<span>${by ? esc(by.name) : a[0]}</span></button>`; }).join('')}</div>`);
     case 'card': hideCard = !hideCard; return view();
     case 'ok': return act({});
     case 'keep': return act({ card: -1 });
     case 'pass': return act({ target: null });
-    case 'look': toast('You look around for two seconds…'); return act({ look: true });
+    case 'look': toast('تلفّت ثانيتين…'); return act({ look: true });
     case 'peek': return act({ peek: true });
     case 'shut': return act({ peek: false });
     case 'go': return act(st.type === 'thief' ? { card } : st.type === 'cupid' || st.type === 'scapegoat' ? { targets: sel } : st.type === 'witch' ? { heal: healOn, poison: sel[0] || null } : { target: sel[0] });
     case 'share': {
       const url = location.origin + '/?v=' + S.code;
-      if (navigator.share && /Mobi/.test(navigator.userAgent)) return void navigator.share({ title: 'Loup Garou', text: `Join my village: ${S.code}`, url }).catch(() => {});
-      return void (navigator.clipboard ? navigator.clipboard.writeText(url).then(() => toast('Invite link copied.')) : Promise.reject()).catch(() => toast(url));
+      if (navigator.share && /Mobi/.test(navigator.userAgent)) return void navigator.share({ title: 'شكون الذيب؟', text: `ايجا العب معانا «شكون الذيب؟». كود الحومة: ${S.code}`, url }).catch(() => {});
+      return void (navigator.clipboard ? navigator.clipboard.writeText(url).then(() => toast('الرابط تنسخ. ابعثو لأصحابك.')) : Promise.reject()).catch(() => toast(url));
     }
     case 'more': return send({ t: 'settings', set: { [d.key]: S.settings[d.key] + +d.by } });
     case 'auto': return send({ t: 'settings', set: { auto: true } });
@@ -323,12 +336,12 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => { const t = e.target, k = t.dataset.set; if (k) { html.delete('setup'); send({ t: 'settings', set: { [k]: t.type === 'checkbox' ? t.checked : /^\d+$/.test(t.value) ? +t.value : t.value } }); } });
 $('chatform').addEventListener('submit', e => { e.preventDefault(); const v = $('msg').value.trim(); if (v) { send({ t: 'chat', text: v }); $('msg').value = ''; } });
-const enter = o => { const name = $('name').value.trim(); if (!name) { $('name').focus(); return toast('Enter your name first.'); } store.set('lg-name', name); const m = { ...o, name, face }; ws?.readyState === 1 ? send(m) : pending = m; };
-$('entry').addEventListener('submit', e => { e.preventDefault(); const code = $('code').value.trim(); if (code.length !== 4) { $('code').focus(); return toast('Enter the four-letter village code, or create a new village.'); } enter({ t: 'join', code }); });
+const enter = o => { const name = $('name').value.trim(); if (!name) { $('name').focus(); return toast('اكتب اسمك قبل.'); } store.set('lg-name', name); const m = { ...o, name, face }; ws?.readyState === 1 ? send(m) : pending = m; };
+$('entry').addEventListener('submit', e => { e.preventDefault(); const code = $('code').value.trim(); if (code.length !== 4) { $('code').focus(); return toast('اكتب الكود متاع الحومة (4 حروف)، ولا اعمل حومة جديدة.'); } enter({ t: 'join', code }); });
 $('create').addEventListener('click', () => enter({ t: 'create' }));
-$('voice').addEventListener('click', () => { voice = voiceOn() ? '0' : '1'; store.set('lg-voice', voice); if (voice === '0') window.speechSynthesis?.cancel(); else speak('I am the narrator.'); view(); });
+$('voice').addEventListener('click', () => { voice = voiceOn() ? '0' : '1'; store.set('lg-voice', voice); if (voice === '0') window.speechSynthesis?.cancel(); else speak('أنا الراوي. مرحبا بيكم في الحومة.'); view(); });
 let leaving = 0;
-$('leave').addEventListener('click', () => { if (S.phase !== 'lobby' && Date.now() - leaving > 4000) { leaving = Date.now(); return toast('Tap Leave again to abandon the game.'); } send({ t: 'leave' }); });
+$('leave').addEventListener('click', () => { if (S.phase !== 'lobby' && Date.now() - leaving > 4000) { leaving = Date.now(); return toast('عاود انزل على «اخرج» كان تحب تسيّب اللعبة.'); } send({ t: 'leave' }); });
 
 // ---------- begin ----------
 $('name').value = store.get('lg-name') || '';

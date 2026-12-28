@@ -2,7 +2,7 @@
   "name": "loup-garou",
   "version": "1.0.0",
   "private": true,
-  "description": "Loup Garou (Werewolf) for friends, with the app as narrator",
+  "description": "شكون الذيب؟ A Tunisian Loup Garou for friends, with the app as narrator",
   "main": "server.js",
   "scripts": { "start": "node server.js", "test": "node test/simulate.js" },
   "engines": { "node": ">=18" },

@@ -1,32 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="aeb" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#2b0d17">
-<title>Loup Garou</title>
-<meta name="description" content="The village card game of werewolves, played together on your phones.">
+<meta name="theme-color" content="#14284a">
+<title>شكون الذيب؟</title>
+<meta name="description" content="لعبة الذيب في حومة تونسية. العبها مع أصحابك، كل واحد على تليفونو.">
 <link rel="icon" href="/icon.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Marhey:wght@600;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body class="night" data-view="home">
 <header id="scene">
   <svg id="art" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-  <div id="bar"><button id="leave" hidden>Leave</button><span id="where"></span><button id="voice" aria-pressed="false">Voice off</button></div>
-  <div id="narration"><h1 id="title">Loup Garou</h1><p id="say" aria-live="polite">Some of your friends are werewolves. Find them before they eat the village.</p></div>
+  <div id="bar"><button id="leave" hidden>اخرج</button><span id="where"></span><button id="voice" aria-pressed="false">الصوت مسكّر</button></div>
+  <div id="narration"><h1 id="title">شكون الذيب؟</h1><p id="say" aria-live="polite"></p></div>
 </header>
-<div id="net" role="status" hidden>Reconnecting…</div>
+<div id="net" role="status" hidden>قاعدين نعاودو نتّصلو…</div>
 <main>
   <section id="home">
     <form id="entry">
       <div id="me-face"></div>
-      <label for="name">Your name</label>
-      <input id="name" maxlength="16" autocomplete="nickname" required>
-      <label for="code">Village code</label>
-      <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD">
-      <div class="row"><button class="main" id="join">Join the village</button><button type="button" id="create">Create a new village</button><button type="button" data-do="cards">See all the cards</button></div>
+      <label for="name">اسمك</label>
+      <input id="name" maxlength="16" autocomplete="nickname" dir="auto" required>
+      <label for="code">كود الحومة</label>
+      <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" dir="ltr">
+      <div class="row"><button class="main" id="join">ادخل للحومة</button><button type="button" id="create">اعمل حومة جديدة</button><button type="button" data-do="cards">شوف الكوارط الكل</button></div>
     </form>
   </section>
   <section id="game" hidden>
@@ -34,12 +34,12 @@
     <aside>
       <div id="tabs" role="tablist"></div>
       <div id="pane"></div>
-      <form id="chatform"><input id="msg" maxlength="300" autocomplete="off" aria-label="Message"><button>Send</button></form>
+      <form id="chatform"><input id="msg" maxlength="300" autocomplete="off" dir="auto" aria-label="ميساج"><button>ابعث</button></form>
     </aside>
   </section>
 </main>
 <div id="toast" role="alert" hidden></div>
-<dialog id="dlg" aria-labelledby="dlg-title"><div class="dlg-head"><h2 id="dlg-title"></h2><button data-do="close">Close</button></div><div id="dlg-body"></div></dialog>
+<dialog id="dlg" aria-labelledby="dlg-title"><div class="dlg-head"><h2 id="dlg-title"></h2><button data-do="close">سكّر</button></div><div id="dlg-body"></div></dialog>
 <script src="/art.js"></script>
 <script src="/client.js"></script>
 </body>
