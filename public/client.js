@@ -108,7 +108,7 @@ const buffers = new Map();
 let queue = Promise.resolve(), playing = null, turn = 0;
 const running = () => audio?.state === 'running';
 function clip(name) {
-  if (!buffers.has(name)) buffers.set(name, fetch(`/voice/${name}.mp3?v=2`).then(r => { if (!r.ok) throw Error(name); return r.arrayBuffer(); })
+  if (!buffers.has(name)) buffers.set(name, fetch(`/voice/${name}.mp3?v=3`).then(r => { if (!r.ok) throw Error(name); return r.arrayBuffer(); })
     .then(b => new Promise((ok, no) => audio.decodeAudioData(b, ok, no))).catch(() => { buffers.delete(name); return null; }));
   return buffers.get(name);
 }
